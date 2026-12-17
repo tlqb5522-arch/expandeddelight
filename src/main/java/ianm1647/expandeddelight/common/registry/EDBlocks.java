@@ -8,6 +8,7 @@ import ianm1647.expandeddelight.common.block.EDCropBlock;
 import ianm1647.expandeddelight.common.block.JuicerBlock;
 import ianm1647.expandeddelight.common.block.MilkCaskBlock;
 import java.util.Optional;
+import net.minecraft.util.random.WeightedList;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -46,8 +47,9 @@ public final class EDBlocks {
     private EDBlocks() {
     }
 
-    public static final TreeGrower CINNAMON_TREE = new TreeGrower(ExpandedDelight.MODID + ":cinnamon", Optional.empty(),
-            Optional.of(ResourceKey.create(Registries.FEATURE, ExpandedDelight.loc("cinnamon_tree"))), Optional.empty());
+    private static final ResourceKey<Feature> CINNAMON_TREE_FEATURE = ResourceKey.create(Registries.FEATURE, ExpandedDelight.loc("cinnamon_tree"));
+    public static final TreeGrower CINNAMON_TREE = new TreeGrower(ExpandedDelight.MODID + ":cinnamon", WeightedList.of(),
+            WeightedList.of(CINNAMON_TREE_FEATURE), WeightedList.of(CINNAMON_TREE_FEATURE), CINNAMON_TREE_FEATURE);
 
     // Gỗ quế
     public static final Block CINNAMON_SAPLING = register("cinnamon_sapling", p -> new SaplingBlock(CINNAMON_TREE, p), copy(Blocks.OAK_SAPLING));

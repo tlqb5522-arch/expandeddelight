@@ -95,7 +95,7 @@ public final class EDEvents {
                 level.setBlock(pos, stripped.withPropertiesOf(state), 11);
                 stack.hurtAndBreak(1, player, hand);
             }
-            level.playSound(player, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(player, pos, SoundEvents.AXE_STRIP.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
             return InteractionResult.SUCCESS;
         });
 
