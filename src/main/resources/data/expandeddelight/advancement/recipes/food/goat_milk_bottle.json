@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:goat_milk_bottle"
+        "recipes": "expandeddelight:goat_milk_bottle"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cooking/sweet_berry_jelly"
+        "recipes": "expandeddelight:cooking/sweet_berry_jelly"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

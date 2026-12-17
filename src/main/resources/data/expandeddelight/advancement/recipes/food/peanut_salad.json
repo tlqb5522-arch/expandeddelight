@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:peanut_salad"
+        "recipes": "expandeddelight:peanut_salad"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

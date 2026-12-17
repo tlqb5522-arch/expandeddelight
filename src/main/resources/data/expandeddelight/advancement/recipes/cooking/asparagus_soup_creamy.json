@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cooking/asparagus_soup_creamy"
+        "recipes": "expandeddelight:cooking/asparagus_soup_creamy"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

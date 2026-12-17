@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cooking/peperonata"
+        "recipes": "expandeddelight:cooking/peperonata"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

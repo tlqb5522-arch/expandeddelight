@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:juicing/sweet_berry_juice"
+        "recipes": "expandeddelight:juicing/sweet_berry_juice"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

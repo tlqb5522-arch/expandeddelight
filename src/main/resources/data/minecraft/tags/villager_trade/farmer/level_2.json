@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "expandeddelight:farmer/2/sweet_potato_emerald",
+      "required": false
+    },
+    {
+      "id": "expandeddelight:farmer/2/peanut_emerald",
+      "required": false
+    }
+  ]
+}

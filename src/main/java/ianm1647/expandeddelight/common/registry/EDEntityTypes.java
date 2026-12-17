@@ -1,24 +1,32 @@
 package ianm1647.expandeddelight.common.registry;
 
 import ianm1647.expandeddelight.ExpandedDelight;
-import ianm1647.expandeddelight.common.entity.CinnamonBoat;
-import ianm1647.expandeddelight.common.entity.CinnamonChestBoat;
-import ianm1647.expandeddelight.common.utility.RegUtils;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.vehicle.boat.Boat;
+import net.minecraft.world.entity.vehicle.boat.ChestBoat;
 
-import java.util.function.Supplier;
+// Thuyền gỗ quế: dùng lớp Thuyền vanilla (26.3 mỗi loại gỗ một EntityType riêng), kích thước như thuyền vanilla.
+public final class EDEntityTypes {
+    private EDEntityTypes() {
+    }
 
-public class EDEntityTypes {
-    public static Supplier<EntityType<CinnamonBoat>> CINNAMON_BOAT;
-    public static Supplier<EntityType<CinnamonChestBoat>> CINNAMON_CHEST_BOAT;
+    public static final EntityType<Boat> CINNAMON_BOAT = register("cinnamon_boat",
+            EntityType.Builder.<Boat>of((type, level) -> new Boat(type, level, () -> EDItems.CINNAMON_BOAT), MobCategory.MISC)
+                    .noLootTable().sized(1.375F, 0.5625F).eyeHeight(0.5625F).clientTrackingRange(10));
+    public static final EntityType<ChestBoat> CINNAMON_CHEST_BOAT = register("cinnamon_chest_boat",
+            EntityType.Builder.<ChestBoat>of((type, level) -> new ChestBoat(type, level, () -> EDItems.CINNAMON_CHEST_BOAT), MobCategory.MISC)
+                    .noLootTable().sized(1.375F, 0.5625F).eyeHeight(0.5625F).clientTrackingRange(10));
 
-    public static void register() {
-        CINNAMON_BOAT = RegUtils.regEntity("cinnamon_boat",
-                () -> EntityType.Builder.<CinnamonBoat>of(CinnamonBoat::new, MobCategory.MISC).sized(1.375f, 0.5625f).clientTrackingRange(10).build(ExpandedDelight.MODID + ":cinnamon_boat"));
-        CINNAMON_CHEST_BOAT = RegUtils.regEntity("cinnamon_chest_boat",
-                () -> EntityType.Builder.<CinnamonChestBoat>of(CinnamonChestBoat::new, MobCategory.MISC).sized(1.375f, 0.5625f).clientTrackingRange(10).build(ExpandedDelight.MODID + ":cinnamon_chest_boat"));
+    private static <T extends net.minecraft.world.entity.Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
+        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, ExpandedDelight.loc(name));
+        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key));
+    }
 
-
+    public static void init() {
     }
 }

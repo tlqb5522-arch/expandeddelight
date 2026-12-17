@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cooking/asparagus_and_bacon_cheesy"
+        "recipes": "expandeddelight:cooking/asparagus_and_bacon_cheesy"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:berry_sweet_roll"
+        "recipes": "expandeddelight:berry_sweet_roll"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

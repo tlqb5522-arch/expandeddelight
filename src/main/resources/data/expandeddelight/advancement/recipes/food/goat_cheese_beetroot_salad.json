@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:goat_cheese_beetroot_salad"
+        "recipes": "expandeddelight:goat_cheese_beetroot_salad"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

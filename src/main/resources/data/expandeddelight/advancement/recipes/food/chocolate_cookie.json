@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:chocolate_cookie"
+        "recipes": "expandeddelight:chocolate_cookie"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

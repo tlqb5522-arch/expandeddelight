@@ -1,204 +1,216 @@
 package ianm1647.expandeddelight.common.crafting;
 
+import ianm1647.expandeddelight.common.block.entity.JuicerBlockEntity;
+import ianm1647.expandeddelight.common.registry.EDRecipes;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import ianm1647.expandeddelight.client.recipebook.JuicerRecipeBookTab;
-import ianm1647.expandeddelight.common.registry.EDItems;
-import ianm1647.expandeddelight.common.registry.EDRecipeSerializers;
-import ianm1647.expandeddelight.common.registry.EDRecipeTypes;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
-import vectorwing.farmersdelight.client.recipebook.CookingPotRecipeBookTab;
-import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
+import org.jspecify.annotations.Nullable;
+import vectorwing.farmersdelight.common.crafting.CookingPotBookCategory;
 import vectorwing.farmersdelight.refabricated.inventory.RecipeWrapper;
 
-import java.util.Iterator;
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
-public class JuicerRecipe implements Recipe<RecipeWrapper> {
-   public static final int INPUT_SLOTS = 2;
-   private final String group;
-   private final JuicerRecipeBookTab tab;
-   private final NonNullList<Ingredient> inputItems;
-   private final ItemStack output;
-   private final ItemStack container;
-   private final ItemStack containerOverride;
-   private final float experience;
-   private final int juiceTime;
+public class JuicerRecipe implements Recipe<RecipeWrapper>
+{
+	public static final int INPUT_SLOTS = 2;
 
-   public JuicerRecipe(String group, @Nullable JuicerRecipeBookTab tab, NonNullList<Ingredient> inputItems, ItemStack output, ItemStack container, float experience, int juiceTime) {
-      this.group = group;
-      this.tab = tab;
-      this.inputItems = inputItems;
-      this.output = output;
-      if (!container.isEmpty()) {
-         this.container = container;
-      } else if (!output.getRecipeRemainder().isEmpty()) {
-         this.container = output.getRecipeRemainder();
-      } else {
-         this.container = ItemStack.EMPTY;
-      }
-      this.containerOverride = container;
-      this.experience = experience;
-      this.juiceTime = juiceTime;
-   }
+	private final String group;
+	private final CookingPotBookCategory category;
+	private final List<Ingredient> inputItems;
+	private final ItemStackTemplate result;
+    @Nullable
+	private final ItemStackTemplate container;
+	private final float experience;
+	private final int cookTime;
 
-   public String getGroup() {
-      return this.group;
-   }
+	private PlacementInfo placementInfo;
 
-   @Nullable
-   public JuicerRecipeBookTab getRecipeBookTab() {
-      return this.tab;
-   }
+	public JuicerRecipe(String group, @Nullable CookingPotBookCategory tab, List<Ingredient> inputItems, ItemStackTemplate output, Optional<ItemStackTemplate> container, float experience, int cookTime) {
+		this.group = group;
+		this.category = tab;
+		this.inputItems = inputItems;
+		this.result = output;
+        this.container = container.orElse(null);
+		this.experience = experience;
+		this.cookTime = cookTime;
+	}
 
-   public NonNullList<Ingredient> getIngredients() {
-      return this.inputItems;
-   }
+	public List<Ingredient> input() {
+		return inputItems;
+	}
 
-   public ItemStack getResultItem(HolderLookup.Provider provider) {
-      return this.output;
-   }
+	public ItemStackTemplate result() {
+		return result;
+	}
 
-   public ItemStack getOutputContainer() {
-      return this.container;
-   }
+	@Nullable
+	public CookingPotBookCategory category() {
+		return this.category;
+	}
 
-   public ItemStack getContainerOverride() {
-      return this.containerOverride;
-   }
+	public ItemStackTemplate container() {
+		if (container == null) {
+            ItemStackTemplate template = result.create().getCraftingRemainder();
+            if (template != null) {
+                return template;
+            }
+            Item item = JuicerBlockEntity.INGREDIENT_REMAINDER_OVERRIDES.get(result.item().value());
+            if (item != null) {
+                return new ItemStackTemplate(item);
+            }
+        }
+        return container;
+	}
 
-   public ItemStack assemble(RecipeWrapper inv, HolderLookup.Provider provider) {
-      return this.output.copy();
-   }
+	public Optional<ItemStackTemplate> containerOverride() {
+		return Optional.ofNullable(container);
+	}
 
-   public float getExperience() {
-      return this.experience;
-   }
+	@Override
+	public ItemStack assemble(RecipeWrapper inv) {
+		return this.result.create();
+	}
 
-   public int getJuiceTime() {
-      return this.juiceTime;
-   }
+	@Override
+	public boolean showNotification() {
+		return false;
+	}
 
-   public boolean matches(RecipeWrapper inv, Level level) {
-      return inv.ingredientAmount() == this.inputItems.size() && inv.stackedContents().canCraft(this, null);
-   }
+	@Override
+	public String group() {
+		return this.group;
+	}
 
-   public boolean canCraftInDimensions(int width, int height) {
-      return width * height >= this.inputItems.size();
-   }
+	@Override
+	public RecipeSerializer<? extends Recipe<RecipeWrapper>> getSerializer() {
+		return EDRecipes.JUICING_SERIALIZER;
+	}
 
-   public RecipeSerializer<?> getSerializer() {
-      return EDRecipeSerializers.JUICING.get();
-   }
+	@Override
+	public RecipeType<? extends Recipe<RecipeWrapper>> getType() {
+		return EDRecipes.JUICING_TYPE;
+	}
 
-   public RecipeType<?> getType() {
-      return EDRecipeTypes.JUICING.get();
-   }
+	@Override
+	public List<RecipeDisplay> display() {
+		return List.of();
+	}
 
-   public ItemStack getToastSymbol() {
-      return new ItemStack(EDItems.JUICER.get());
-   }
+	@Override
+	public PlacementInfo placementInfo() {
+		if (placementInfo == null) {
+			placementInfo = PlacementInfo.create(inputItems);
+		}
 
-   public boolean equals(Object o) {
-      if (this == o) {
-         return true;
-      } else if (o != null && this.getClass() == o.getClass()) {
-         JuicerRecipe that = (JuicerRecipe)o;
-         if (Float.compare(that.getExperience(), this.getExperience()) != 0) {
-            return false;
-         } else if (this.getJuiceTime() != that.getJuiceTime()) {
-            return false;
-         } else if (!this.getGroup().equals(that.getGroup())) {
-            return false;
-         } else if (this.tab != that.tab) {
-            return false;
-         } else if (!this.inputItems.equals(that.inputItems)) {
-            return false;
-         } else {
-            return this.output.equals(that.output) && this.container.equals(that.container);
-         }
-      } else {
-         return false;
-      }
-   }
+		return placementInfo;
+	}
 
-   public int hashCode() {
-      int result = this.getGroup().hashCode();
-      result = 31 * result + (this.getRecipeBookTab() != null ? this.getRecipeBookTab().hashCode() : 0);
-      result = 31 * result + this.inputItems.hashCode();
-      result = 31 * result + this.output.hashCode();
-      result = 31 * result + this.container.hashCode();
-      result = 31 * result + (this.getExperience() != 0.0F ? Float.floatToIntBits(this.getExperience()) : 0);
-      result = 31 * result + this.getJuiceTime();
-      return result;
-   }
+	@Override
+	public RecipeBookCategory recipeBookCategory() {
+		return EDRecipes.JUICING_BOOK_CATEGORY;
+	}
 
-   public static class Serializer implements RecipeSerializer<JuicerRecipe> {
-      private static final MapCodec<JuicerRecipe> CODEC = RecordCodecBuilder.mapCodec((inst) -> inst.group(
-              Codec.STRING.optionalFieldOf("group", "").forGetter(JuicerRecipe::getGroup),
-              JuicerRecipeBookTab.CODEC.optionalFieldOf("recipe_book_tab", JuicerRecipeBookTab.MISC).forGetter(JuicerRecipe::getRecipeBookTab),
-              Ingredient.CODEC_NONEMPTY.listOf().fieldOf("ingredients").xmap((ingredients) -> {
-         NonNullList<Ingredient> nonNullList = NonNullList.create();
-         nonNullList.addAll(ingredients);
-         return nonNullList;
-      }, (ingredients) -> ingredients).forGetter(JuicerRecipe::getIngredients),
-              ItemStack.STRICT_CODEC.fieldOf("result").forGetter((r) -> r.output),
-              ItemStack.STRICT_CODEC.optionalFieldOf("container", ItemStack.EMPTY).forGetter(JuicerRecipe::getContainerOverride),
-              Codec.FLOAT.optionalFieldOf("experience", 0.0F).forGetter(JuicerRecipe::getExperience),
-              Codec.INT.optionalFieldOf("juicingtime", 200).forGetter(JuicerRecipe::getJuiceTime)).apply(inst, JuicerRecipe::new));
-      public static final StreamCodec<RegistryFriendlyByteBuf, JuicerRecipe> STREAM_CODEC = StreamCodec.of(Serializer::toNetwork, Serializer::fromNetwork);
+	public float getExperience() {
+		return this.experience;
+	}
 
-      public Serializer() {
-      }
+	public int getCookTime() {
+		return this.cookTime;
+	}
 
-      public MapCodec<JuicerRecipe> codec() {
-         return CODEC;
-      }
+	@Override
+	public boolean matches(RecipeWrapper inv, Level level) {
+		return inv.ingredientAmount() == this.inputItems.size() && inv.stackedContents().canCraft(this, null);
+	}
 
-      @Override
-      public StreamCodec<RegistryFriendlyByteBuf, JuicerRecipe> streamCodec() {
-         return STREAM_CODEC;
-      }
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) return true;
+		if (o == null || getClass() != o.getClass()) return false;
 
-      private static JuicerRecipe fromNetwork(RegistryFriendlyByteBuf buffer) {
-         String groupIn = buffer.readUtf();
-         JuicerRecipeBookTab tabIn = JuicerRecipeBookTab.findByName(buffer.readUtf());
-         int i = buffer.readVarInt();
-         NonNullList<Ingredient> inputItemsIn = NonNullList.withSize(i, Ingredient.EMPTY);
-         inputItemsIn.replaceAll((ignored) -> Ingredient.CONTENTS_STREAM_CODEC.decode(buffer));
-         ItemStack outputIn = ItemStack.STREAM_CODEC.decode(buffer);
-         ItemStack container = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
-         float experienceIn = buffer.readFloat();
-         int cookTimeIn = buffer.readVarInt();
-         return new JuicerRecipe(groupIn, tabIn, inputItemsIn, outputIn, container, experienceIn, cookTimeIn);
-      }
+		JuicerRecipe that = (JuicerRecipe) o;
 
-      private static void toNetwork(RegistryFriendlyByteBuf buffer, JuicerRecipe recipe) {
-         buffer.writeUtf(recipe.group);
-         buffer.writeUtf(recipe.tab != null ? recipe.tab.toString() : "");
-         buffer.writeVarInt(recipe.inputItems.size());
-         Iterator var2 = recipe.inputItems.iterator();
+		if (Float.compare(that.getExperience(), getExperience()) != 0) return false;
+		if (getCookTime() != that.getCookTime()) return false;
+		if (!group().equals(that.group())) return false;
+		if (category != that.category) return false;
+		if (!inputItems.equals(that.inputItems)) return false;
+		if (!result.equals(that.result)) return false;
+		return container.equals(that.container);
+	}
 
-         while(var2.hasNext()) {
-            Ingredient ingredient = (Ingredient)var2.next();
-            Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient);
-         }
+	@Override
+	public int hashCode() {
+		int result = group().hashCode();
+		result = 31 * result + (category() != null ? category().hashCode() : 0);
+		result = 31 * result + inputItems.hashCode();
+		result = 31 * result + this.result.hashCode();
+		result = 31 * result + Objects.requireNonNullElse(container, ItemStack.EMPTY).hashCode();
+		result = 31 * result + (getExperience() != 0.0f ? Float.floatToIntBits(getExperience()) : 0);
+		result = 31 * result + getCookTime();
+		return result;
+	}
 
-         ItemStack.STREAM_CODEC.encode(buffer, recipe.output);
-         ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.container);
-         buffer.writeFloat(recipe.experience);
-         buffer.writeVarInt(recipe.juiceTime);
-      }
-   }
+	public static class Serializer
+	{
+		private static final MapCodec<JuicerRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
+				Codec.STRING.optionalFieldOf("group", "").forGetter(JuicerRecipe::group),
+				CookingPotBookCategory.CODEC.optionalFieldOf("recipe_book_tab", CookingPotBookCategory.MISC).forGetter(JuicerRecipe::category),
+				Ingredient.CODEC.listOf(1, 2).fieldOf("ingredients").forGetter(JuicerRecipe::input),
+				ItemStackTemplate.CODEC.fieldOf("result").forGetter(r -> r.result),
+				ItemStackTemplate.CODEC.optionalFieldOf("container").forGetter(JuicerRecipe::containerOverride),
+				Codec.FLOAT.optionalFieldOf("experience", 0.0F).forGetter(JuicerRecipe::getExperience),
+				Codec.INT.optionalFieldOf("juicingtime", 200).forGetter(JuicerRecipe::getCookTime)
+		).apply(inst, JuicerRecipe::new));
+
+		public static final StreamCodec<RegistryFriendlyByteBuf, JuicerRecipe> STREAM_CODEC = StreamCodec.of(Serializer::toNetwork, Serializer::fromNetwork);
+
+		public Serializer() {
+		}
+
+//		@Override
+		public static MapCodec<JuicerRecipe> codec() {
+			return CODEC;
+		}
+
+//		@Override
+		public static StreamCodec<RegistryFriendlyByteBuf, JuicerRecipe> streamCodec() {
+			return STREAM_CODEC;
+		}
+
+		private static JuicerRecipe fromNetwork(RegistryFriendlyByteBuf buffer) {
+			String group = buffer.readUtf();
+            CookingPotBookCategory tab = CookingPotBookCategory.STREAM_CODEC.decode(buffer);
+            List<Ingredient> inputItems = Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buffer);
+            ItemStackTemplate output = ItemStackTemplate.STREAM_CODEC.decode(buffer);
+            Optional<ItemStackTemplate> container = ByteBufCodecs.optional(ItemStackTemplate.STREAM_CODEC).decode(buffer);
+            float experience = buffer.readFloat();
+			int cookTime = buffer.readVarInt();
+			return new JuicerRecipe(group, tab, inputItems, output, container, experience, cookTime);
+		}
+
+		private static void toNetwork(RegistryFriendlyByteBuf buffer, JuicerRecipe recipe) {
+			buffer.writeUtf(recipe.group);
+            CookingPotBookCategory.STREAM_CODEC.encode(buffer, recipe.category);
+			Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buffer, recipe.inputItems);
+			ItemStackTemplate.STREAM_CODEC.encode(buffer, recipe.result);
+			ByteBufCodecs.optional(ItemStackTemplate.STREAM_CODEC).encode(buffer, Optional.ofNullable(recipe.container));
+			buffer.writeFloat(recipe.experience);
+			buffer.writeVarInt(recipe.cookTime);
+		}
+	}
 }

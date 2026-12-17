@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
-      "model": "expandeddelight:block/cinnamon_sign"
+    "facing=east": {
+      "model": "expandeddelight:block/cinnamon_wall_sign",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "expandeddelight:block/cinnamon_wall_sign",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "expandeddelight:block/cinnamon_wall_sign"
+    },
+    "facing=west": {
+      "model": "expandeddelight:block/cinnamon_wall_sign",
+      "y": 90
     }
   }
 }

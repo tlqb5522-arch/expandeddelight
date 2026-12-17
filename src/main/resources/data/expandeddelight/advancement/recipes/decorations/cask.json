@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cask"
+        "recipes": "expandeddelight:cask"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

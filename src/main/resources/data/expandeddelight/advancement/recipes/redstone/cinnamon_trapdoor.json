@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cinnamon_trapdoor"
+        "recipes": "expandeddelight:cinnamon_trapdoor"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

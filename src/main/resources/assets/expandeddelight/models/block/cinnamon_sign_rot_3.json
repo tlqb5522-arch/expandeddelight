@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_sign_rot_3",
+  "textures": {
+    "all": "expandeddelight:block/cinnamon_sign",
+    "particle": "expandeddelight:block/cinnamon_planks"
+  }
+}

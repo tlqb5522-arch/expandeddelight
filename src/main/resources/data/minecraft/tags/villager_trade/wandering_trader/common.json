@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "expandeddelight:wandering_trader/asparagus_seeds_emerald",
+      "required": false
+    },
+    {
+      "id": "expandeddelight:wandering_trader/chili_pepper_seeds_emerald",
+      "required": false
+    },
+    {
+      "id": "expandeddelight:wandering_trader/sweet_potato_emerald",
+      "required": false
+    },
+    {
+      "id": "expandeddelight:wandering_trader/peanut_emerald",
+      "required": false
+    }
+  ]
+}

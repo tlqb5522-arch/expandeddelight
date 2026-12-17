@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cranberry_goat_cheese_toast"
+        "recipes": "expandeddelight:cranberry_goat_cheese_toast"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

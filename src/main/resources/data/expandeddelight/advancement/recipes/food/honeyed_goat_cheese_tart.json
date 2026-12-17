@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:honeyed_goat_cheese_tart"
+        "recipes": "expandeddelight:honeyed_goat_cheese_tart"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

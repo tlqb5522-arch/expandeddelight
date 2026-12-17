@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:snickerdoodle"
+        "recipes": "expandeddelight:snickerdoodle"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

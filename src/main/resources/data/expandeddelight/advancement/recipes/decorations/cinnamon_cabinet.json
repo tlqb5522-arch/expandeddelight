@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cinnamon_cabinet"
+        "recipes": "expandeddelight:cinnamon_cabinet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

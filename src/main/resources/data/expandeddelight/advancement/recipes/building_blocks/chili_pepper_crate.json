@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:chili_pepper_crate"
+        "recipes": "expandeddelight:chili_pepper_crate"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

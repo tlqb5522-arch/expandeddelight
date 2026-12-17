@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "expandeddelight:farmer/1/asparagus_emerald",
+      "required": false
+    },
+    {
+      "id": "expandeddelight:farmer/1/chili_pepper_emerald",
+      "required": false
+    }
+  ]
+}

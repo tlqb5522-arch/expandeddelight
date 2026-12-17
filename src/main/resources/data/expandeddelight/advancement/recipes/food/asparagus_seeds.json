@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:asparagus_seeds"
+        "recipes": "expandeddelight:asparagus_seeds"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

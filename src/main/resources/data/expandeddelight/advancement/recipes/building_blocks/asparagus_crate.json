@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:asparagus_crate"
+        "recipes": "expandeddelight:asparagus_crate"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

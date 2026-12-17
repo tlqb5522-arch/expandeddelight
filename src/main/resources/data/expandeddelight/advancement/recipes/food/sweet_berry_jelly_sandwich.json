@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:sweet_berry_jelly_sandwich"
+        "recipes": "expandeddelight:sweet_berry_jelly_sandwich"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

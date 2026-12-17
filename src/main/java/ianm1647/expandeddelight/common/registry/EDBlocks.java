@@ -1,164 +1,136 @@
 package ianm1647.expandeddelight.common.registry;
 
-import ianm1647.expandeddelight.common.block.*;
-import ianm1647.expandeddelight.common.utility.RegUtils;
-import ianm1647.expandeddelight.common.world.tree.EDTreeGrowers;
+import ianm1647.expandeddelight.ExpandedDelight;
+import ianm1647.expandeddelight.common.block.CaskBlock;
+import ianm1647.expandeddelight.common.block.CheeseCaskBlock;
+import ianm1647.expandeddelight.common.block.CranberryPlantBlock;
+import ianm1647.expandeddelight.common.block.EDCropBlock;
+import ianm1647.expandeddelight.common.block.JuicerBlock;
+import ianm1647.expandeddelight.common.block.MilkCaskBlock;
+import java.util.Optional;
+import java.util.function.Function;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.CeilingHangingSignBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.TintedParticleLeavesBlock;
+import net.minecraft.world.level.block.PressurePlateBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.StandingSignBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.WallHangingSignBlock;
+import net.minecraft.world.level.block.WallSignBlock;
+import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.material.MapColor;
+import vectorwing.farmersdelight.common.block.CabinetBlock;
 import vectorwing.farmersdelight.common.block.PieBlock;
 import vectorwing.farmersdelight.common.block.WildCropBlock;
 
-import java.util.function.Supplier;
+public final class EDBlocks {
+    private EDBlocks() {
+    }
 
-public class EDBlocks {
+    public static final TreeGrower CINNAMON_TREE = new TreeGrower(ExpandedDelight.MODID + ":cinnamon", Optional.empty(),
+            Optional.of(ResourceKey.create(Registries.FEATURE, ExpandedDelight.loc("cinnamon_tree"))), Optional.empty());
 
-    public static Supplier<Block> CINNAMON_SAPLING;
-    public static Supplier<Block> CINNAMON_LEAVES;
-    public static Supplier<Block> CINNAMON_LOG;
-    public static Supplier<Block> CINNAMON_WOOD;
-    public static Supplier<Block> CINNAMON_STRIPPED_LOG;
-    public static Supplier<Block> CINNAMON_STRIPPED_WOOD;
-    public static Supplier<Block> CINNAMON_PLANKS;
-    public static Supplier<Block> CINNAMON_STAIRS;
-    public static Supplier<Block> CINNAMON_SLAB;
-    public static Supplier<Block> CINNAMON_FENCE;
-    public static Supplier<Block> CINNAMON_FENCE_GATE;
-    public static Supplier<Block> CINNAMON_DOOR;
-    public static Supplier<Block> CINNAMON_TRAPDOOR;
-    public static Supplier<Block> CINNAMON_PRESSURE_PLATE;
-    public static Supplier<Block> CINNAMON_BUTTON;
-    public static Supplier<Block> CINNAMON_SIGN;
-    public static Supplier<Block> CINNAMON_WALL_SIGN;
-    public static Supplier<Block> CINNAMON_CEILING_HANGING_SIGN;
-    public static Supplier<Block> CINNAMON_WALL_HANGING_SIGN;
-    public static Supplier<Block> CINNAMON_CABINET;
+    // Gỗ quế
+    public static final Block CINNAMON_SAPLING = register("cinnamon_sapling", p -> new SaplingBlock(CINNAMON_TREE, p), copy(Blocks.OAK_SAPLING));
+    public static final Block CINNAMON_LEAVES = register("cinnamon_leaves", p -> new TintedParticleLeavesBlock(0.01F, p), copy(Blocks.OAK_LEAVES));
+    public static final Block CINNAMON_LOG = register("cinnamon_log", RotatedPillarBlock::new, copy(Blocks.OAK_LOG));
+    public static final Block CINNAMON_WOOD = register("cinnamon_wood", RotatedPillarBlock::new, copy(Blocks.OAK_WOOD));
+    public static final Block CINNAMON_STRIPPED_LOG = register("stripped_cinnamon_log", RotatedPillarBlock::new, copy(Blocks.STRIPPED_OAK_LOG));
+    public static final Block CINNAMON_STRIPPED_WOOD = register("stripped_cinnamon_wood", RotatedPillarBlock::new, copy(Blocks.STRIPPED_OAK_WOOD));
+    public static final Block CINNAMON_PLANKS = register("cinnamon_planks", Block::new, copy(Blocks.OAK_PLANKS));
+    public static final Block CINNAMON_STAIRS = register("cinnamon_stairs", p -> new StairBlock(CINNAMON_PLANKS.defaultBlockState(), p), copy(Blocks.OAK_STAIRS));
+    public static final Block CINNAMON_SLAB = register("cinnamon_slab", SlabBlock::new, copy(Blocks.OAK_SLAB));
+    public static final Block CINNAMON_FENCE = register("cinnamon_fence", FenceBlock::new, copy(Blocks.OAK_FENCE));
+    public static final Block CINNAMON_FENCE_GATE = register("cinnamon_fence_gate", p -> new FenceGateBlock(EDWoodTypes.CINNAMON, p), copy(Blocks.OAK_FENCE_GATE));
+    public static final Block CINNAMON_DOOR = register("cinnamon_door", p -> new DoorBlock(EDWoodTypes.CINNAMON_SET, p), copy(Blocks.OAK_DOOR));
+    public static final Block CINNAMON_TRAPDOOR = register("cinnamon_trapdoor", p -> new TrapDoorBlock(EDWoodTypes.CINNAMON_SET, p), copy(Blocks.OAK_TRAPDOOR));
+    public static final Block CINNAMON_PRESSURE_PLATE = register("cinnamon_pressure_plate", p -> new PressurePlateBlock(EDWoodTypes.CINNAMON_SET, p), copy(Blocks.OAK_PRESSURE_PLATE));
+    public static final Block CINNAMON_BUTTON = register("cinnamon_button", p -> new ButtonBlock(EDWoodTypes.CINNAMON_SET, 30, p), copy(Blocks.OAK_BUTTON));
+    public static final Block CINNAMON_SIGN = register("cinnamon_sign", p -> new StandingSignBlock(EDWoodTypes.CINNAMON, p), copy(Blocks.OAK_SIGN));
+    public static final Block CINNAMON_WALL_SIGN = register("cinnamon_wall_sign", p -> new WallSignBlock(EDWoodTypes.CINNAMON, p), copy(Blocks.OAK_WALL_SIGN));
+    public static final Block CINNAMON_CEILING_HANGING_SIGN = register("cinnamon_ceiling_hanging_sign", p -> new CeilingHangingSignBlock(EDWoodTypes.CINNAMON, p), copy(Blocks.OAK_HANGING_SIGN));
+    public static final Block CINNAMON_WALL_HANGING_SIGN = register("cinnamon_wall_hanging_sign", p -> new WallHangingSignBlock(EDWoodTypes.CINNAMON, p), copy(Blocks.OAK_WALL_HANGING_SIGN));
+    public static final Block CINNAMON_CABINET = register("cinnamon_cabinet", CabinetBlock::new, copy(Blocks.BARREL));
 
-    public static Supplier<Block> JUICER;
-    public static Supplier<Block> CASK;
-    public static Supplier<Block> MILK_CASK;
-    public static Supplier<Block> GOAT_MILK_CASK;
-    public static Supplier<Block> CHEESE_CASK;
-    public static Supplier<Block> GOAT_CHEESE_CASK;
+    // Máy ép, thùng ủ phô mai
+    public static final Block JUICER = register("juicer", JuicerBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.5F, 1.0F).sound(SoundType.BAMBOO_WOOD));
+    public static final Block CASK = register("cask", CaskBlock::new, caskProps());
+    public static final Block MILK_CASK = register("milk_cask", MilkCaskBlock::new, caskProps());
+    public static final Block CHEESE_CASK = register("cheese_cask", CheeseCaskBlock::new, caskProps());
+    public static final Block GOAT_MILK_CASK = register("goat_milk_cask", MilkCaskBlock::new, caskProps());
+    public static final Block GOAT_CHEESE_CASK = register("goat_cheese_cask", CheeseCaskBlock::new, caskProps());
 
-    public static Supplier<Block> CHEESE_WHEEL;
-    public static Supplier<Block> GOAT_CHEESE_WHEEL;
+    public static final Block CHEESE_WHEEL = register("cheese_wheel", p -> new PieBlock(p, () -> EDItems.CHEESE_SLICE), copy(Blocks.CAKE));
+    public static final Block GOAT_CHEESE_WHEEL = register("goat_cheese_wheel", p -> new PieBlock(p, () -> EDItems.GOAT_CHEESE_SLICE), copy(Blocks.CAKE));
+    public static final Block CRANBERRY_COBBLER = register("cranberry_cobbler", p -> new PieBlock(p, () -> EDItems.CRANBERRY_COBBLER_SLICE), copy(Blocks.CAKE));
+    public static final Block HONEYED_GOAT_CHEESE_TART = register("honeyed_goat_cheese_tart", p -> new PieBlock(p, () -> EDItems.HONEYED_GOAT_CHEESE_TART_SLICE), copy(Blocks.CAKE));
 
-    public static Supplier<Block> ASPARAGUS_CRATE;
-    public static Supplier<Block> SWEET_POTATO_CRATE;
-    public static Supplier<Block> CHILI_PEPPER_CRATE;
-    public static Supplier<Block> CRANBERRY_BAG;
+    // Thùng nông sản
+    public static final Block ASPARAGUS_CRATE = register("asparagus_crate", Block::new, crateProps());
+    public static final Block SWEET_POTATO_CRATE = register("sweet_potato_crate", Block::new, crateProps());
+    public static final Block CHILI_PEPPER_CRATE = register("chili_pepper_crate", Block::new, crateProps());
+    public static final Block CRANBERRY_BAG = register("cranberry_bag", Block::new, copy(Blocks.WOOL.red()));
 
-    public static Supplier<Block> WILD_ASPARAGUS;
-    public static Supplier<Block> WILD_SWEET_POTATO;
-    public static Supplier<Block> WILD_CHILI_PEPPER;
-    public static Supplier<Block> WILD_PEANUTS;
+    // Cây dại
+    public static final Block WILD_ASPARAGUS = register("wild_asparagus", p -> new WildCropBlock(MobEffects.ABSORPTION, 6, p), copy(Blocks.TALL_GRASS));
+    public static final Block WILD_SWEET_POTATO = register("wild_sweet_potato", p -> new WildCropBlock(MobEffects.OOZING, 6, p), copy(Blocks.TALL_GRASS));
+    public static final Block WILD_CHILI_PEPPER = register("wild_chili_pepper", p -> new WildCropBlock(MobEffects.NAUSEA, 6, p), copy(Blocks.TALL_GRASS));
+    public static final Block WILD_PEANUTS = register("wild_peanuts", p -> new WildCropBlock(MobEffects.RESISTANCE, 6, p), copy(Blocks.TALL_GRASS));
 
-    public static Supplier<Block> SALT_ORE;
-    public static Supplier<Block> DEEPSLATE_SALT_ORE;
+    public static final Block SALT_ORE = register("salt_ore", p -> new DropExperienceBlock(UniformInt.of(0, 2), p),
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0F, 3.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final Block DEEPSLATE_SALT_ORE = register("deepslate_salt_ore", p -> new DropExperienceBlock(UniformInt.of(0, 2), p),
+            BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
 
-    public static Supplier<Block> ASPARAGUS_CROP;
-    public static Supplier<Block> SWEET_POTATO_CROP;
-    public static Supplier<Block> CHILI_PEPPER_CROP;
-    public static Supplier<Block> PEANUT_CROP;
+    // Cây trồng
+    public static final Block CRANBERRY_PLANT = register("cranberry_plant", CranberryPlantBlock::new,
+            copy(Blocks.LILY_PAD).mapColor(MapColor.PLANT).sound(SoundType.LILY_PAD).noCollision().instabreak().randomTicks());
+    public static final Block ASPARAGUS_CROP = register("asparagus_crop", p -> new EDCropBlock(() -> EDItems.ASPARAGUS_SEEDS, p), cropProps());
+    public static final Block SWEET_POTATO_CROP = register("sweet_potato_crop", p -> new EDCropBlock(() -> EDItems.SWEET_POTATO, p), cropProps());
+    public static final Block CHILI_PEPPER_CROP = register("chili_pepper_crop", p -> new EDCropBlock(() -> EDItems.CHILI_PEPPER_SEEDS, p), cropProps());
+    public static final Block PEANUT_CROP = register("peanut_crop", p -> new EDCropBlock(() -> EDItems.PEANUT, p), cropProps());
 
-    public static Supplier<Block> CRANBERRY_PLANT;
-    public static Supplier<Block> CRANBERRY_COBBLER;
-    public static Supplier<Block> HONEYED_GOAT_CHEESE_TART;
+    private static BlockBehaviour.Properties copy(Block block) {
+        return BlockBehaviour.Properties.ofFullCopy(block);
+    }
 
-    public EDBlocks() {}
+    private static BlockBehaviour.Properties caskProps() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F, 1.0F).sound(SoundType.CHERRY_WOOD);
+    }
 
-    public static void register() {
-        CINNAMON_SAPLING = RegUtils.regBlock("cinnamon_sapling",
-                () -> new SaplingBlock(EDTreeGrowers.CINNAMON, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SAPLING)));
-        CINNAMON_LEAVES = RegUtils.regBlock("cinnamon_leaves",
-                () -> new LeavesBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES)));
-        CINNAMON_LOG = RegUtils.regBlock("cinnamon_log",
-                () -> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG)));
-        CINNAMON_WOOD = RegUtils.regBlock("cinnamon_wood",
-                () -> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD)));
-        CINNAMON_STRIPPED_LOG = RegUtils.regBlock("stripped_cinnamon_log",
-                () -> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_LOG)));
-        CINNAMON_STRIPPED_WOOD = RegUtils.regBlock("stripped_cinnamon_wood",
-                () -> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STRIPPED_OAK_WOOD)));
-        CINNAMON_PLANKS = RegUtils.regBlock("cinnamon_planks",
-                () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)));
-        CINNAMON_STAIRS = RegUtils.regBlock("cinnamon_stairs",
-                () -> new StairBlock(CINNAMON_PLANKS.get().defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_STAIRS)));
-        CINNAMON_SLAB = RegUtils.regBlock("cinnamon_slab",
-                () -> new SlabBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SLAB)));
-        CINNAMON_FENCE = RegUtils.regBlock("cinnamon_fence",
-                () -> new FenceBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_FENCE)));
-        CINNAMON_FENCE_GATE = RegUtils.regBlock("cinnamon_fence_gate",
-                () -> new FenceGateBlock(EDWoodTypes.CINNAMON, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_FENCE_GATE)));
-        CINNAMON_DOOR = RegUtils.regBlock("cinnamon_door",
-                () -> new DoorBlock(EDWoodTypes.CINNAMON.setType(), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_DOOR)));
-        CINNAMON_TRAPDOOR = RegUtils.regBlock("cinnamon_trapdoor",
-                () -> new TrapDoorBlock(EDWoodTypes.CINNAMON.setType(), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_TRAPDOOR)));
-        CINNAMON_PRESSURE_PLATE = RegUtils.regBlock("cinnamon_pressure_plate",
-                () -> new PressurePlateBlock(EDWoodTypes.CINNAMON.setType(), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PRESSURE_PLATE)));
-        CINNAMON_BUTTON = RegUtils.regBlock("cinnamon_button",
-                () -> new ButtonBlock(EDWoodTypes.CINNAMON.setType(), 30, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_BUTTON)));
-        CINNAMON_SIGN = RegUtils.regBlock("cinnamon_sign", CinnamonStandingSignBlock::new);
-        CINNAMON_WALL_SIGN = RegUtils.regBlock("cinnamon_wall_sign", CinnamonWallSignBlock::new);
-        CINNAMON_CEILING_HANGING_SIGN = RegUtils.regBlock("cinnamon_ceiling_hanging_sign", CinnamonCeilingHangingSignBlock::new);
-        CINNAMON_WALL_HANGING_SIGN = RegUtils.regBlock("cinnamon_wall_hanging_sign", CinnamonWallHangingSignBlock::new);
-        CINNAMON_CABINET = RegUtils.regBlock("cinnamon_cabinet", CinnamonCabinetBlock::new);
+    private static BlockBehaviour.Properties crateProps() {
+        return copy(Blocks.OAK_PLANKS).strength(2.0F, 3.0F).sound(SoundType.WOOD);
+    }
 
-        JUICER = RegUtils.regBlock("juicer",
-                () -> new JuicerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.5F, 1.0F).sound(SoundType.BAMBOO_WOOD)));
-        CASK = RegUtils.regBlock("cask",
-                    () -> new CaskBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F, 1.0F).sound(SoundType.CHERRY_WOOD)));
-        MILK_CASK = RegUtils.regBlock("milk_cask",
-                    () -> new MilkCaskBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F, 1.0F).sound(SoundType.CHERRY_WOOD)));
-        CHEESE_CASK = RegUtils.regBlock("cheese_cask",
-                    () -> new CheeseCaskBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F, 1.0F).sound(SoundType.CHERRY_WOOD)));
-        GOAT_MILK_CASK = RegUtils.regBlock("goat_milk_cask",
-                () -> new MilkCaskBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F, 1.0F).sound(SoundType.CHERRY_WOOD)));
-        GOAT_CHEESE_CASK = RegUtils.regBlock("goat_cheese_cask",
-                () -> new CheeseCaskBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F, 1.0F).sound(SoundType.CHERRY_WOOD)));
-        CHEESE_WHEEL = RegUtils.regBlock("cheese_wheel",
-                    () -> new PieBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CAKE), EDItems.CHEESE_SLICE));
-        GOAT_CHEESE_WHEEL = RegUtils.regBlock("goat_cheese_wheel",
-                () -> new PieBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CAKE), EDItems.GOAT_CHEESE_SLICE));
+    private static BlockBehaviour.Properties cropProps() {
+        return copy(Blocks.WHEAT).instabreak().randomTicks().noCollision();
+    }
 
-        ASPARAGUS_CRATE = RegUtils.regBlock("asparagus_crate",
-                () -> new CrateBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)));
-        SWEET_POTATO_CRATE = RegUtils.regBlock("sweet_potato_crate",
-                () -> new CrateBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)));
-        CHILI_PEPPER_CRATE = RegUtils.regBlock("chili_pepper_crate",
-                () -> new CrateBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)));
-        CRANBERRY_BAG = RegUtils.regBlock("cranberry_bag",
-                () -> new CrateBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.RED_WOOL)));
+    private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, ExpandedDelight.loc(name));
+        return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.setId(key)));
+    }
 
-        WILD_ASPARAGUS  = RegUtils.regBlock("wild_asparagus",
-                () -> new EDWildCropBlock(MobEffects.ABSORPTION, 6, BlockBehaviour.Properties.ofFullCopy(Blocks.TALL_GRASS)));
-        WILD_SWEET_POTATO  = RegUtils.regBlock("wild_sweet_potato",
-                () -> new EDWildCropBlock(MobEffects.OOZING, 6, BlockBehaviour.Properties.ofFullCopy(Blocks.TALL_GRASS)));
-        WILD_CHILI_PEPPER  = RegUtils.regBlock("wild_chili_pepper",
-                () -> new EDWildCropBlock(MobEffects.CONFUSION, 6, BlockBehaviour.Properties.ofFullCopy(Blocks.TALL_GRASS)));
-        WILD_PEANUTS  = RegUtils.regBlock("wild_peanuts",
-                () -> new EDWildCropBlock(MobEffects.DAMAGE_RESISTANCE, 6, BlockBehaviour.Properties.ofFullCopy(Blocks.TALL_GRASS)));
-
-        SALT_ORE = RegUtils.regBlock("salt_ore",
-                () -> new DropExperienceBlock(UniformInt.of(0, 2), BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
-                        .strength(3.0f, 3.0f).sound(SoundType.STONE).requiresCorrectToolForDrops()));
-        DEEPSLATE_SALT_ORE = RegUtils.regBlock("deepslate_salt_ore",
-                () -> new DropExperienceBlock(UniformInt.of(0, 2), BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
-                        .strength(4.5f, 3.0f).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops()));
-
-        CRANBERRY_PLANT = RegUtils.regBlock("cranberry_plant",
-                () -> new CranberryPlantBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.LILY_PAD).mapColor(MapColor.PLANT).sound(SoundType.LILY_PAD)));
-        CRANBERRY_COBBLER = RegUtils.regBlock("cranberry_cobbler",
-                () -> new PieBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CAKE), EDItems.CRANBERRY_COBBLER_SLICE));
-        HONEYED_GOAT_CHEESE_TART = RegUtils.regBlock("honeyed_goat_cheese_tart",
-                () -> new PieBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CAKE), EDItems.HONEYED_GOAT_CHEESE_TART_SLICE));
-
-        ASPARAGUS_CROP = RegUtils.regBlock("asparagus_crop", EDCropBlock::new);
-        SWEET_POTATO_CROP = RegUtils.regBlock("sweet_potato_crop", EDCropBlock::new);
-        CHILI_PEPPER_CROP = RegUtils.regBlock("chili_pepper_crop", EDCropBlock::new);
-        PEANUT_CROP = RegUtils.regBlock("peanut_crop", EDCropBlock::new);
+    public static void init() {
     }
 }

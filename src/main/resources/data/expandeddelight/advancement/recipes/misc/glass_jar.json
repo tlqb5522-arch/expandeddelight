@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:glass_jar"
+        "recipes": "expandeddelight:glass_jar"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

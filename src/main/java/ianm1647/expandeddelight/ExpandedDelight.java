@@ -1,45 +1,37 @@
 package ianm1647.expandeddelight;
 
-import ianm1647.expandeddelight.common.block.JuicerBlock;
-import ianm1647.expandeddelight.common.block.entity.JuicerBlockEntity;
 import ianm1647.expandeddelight.common.event.EDEvents;
-import ianm1647.expandeddelight.common.registry.*;
-import ianm1647.expandeddelight.common.utility.EDNetworking;
-import ianm1647.expandeddelight.common.world.tree.EDTreePlacers;
+import ianm1647.expandeddelight.common.registry.EDBlockEntityTypes;
+import ianm1647.expandeddelight.common.registry.EDBlocks;
+import ianm1647.expandeddelight.common.registry.EDEntityTypes;
+import ianm1647.expandeddelight.common.registry.EDItems;
+import ianm1647.expandeddelight.common.registry.EDMenuTypes;
+import ianm1647.expandeddelight.common.registry.EDRecipes;
+import ianm1647.expandeddelight.common.registry.EDWoodTypes;
 import net.fabricmc.api.ModInitializer;
+import net.minecraft.resources.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import net.minecraft.resources.ResourceLocation;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-
+// Bản port 26.3 (Fabric). Bỏ sổ công thức của Máy ép (cần Fabric-ASM chèn enum), JEI, datagen; bộ đặt lá cây Quế
+// dùng lá kiểu vanilla trong JSON; Tủ gỗ quế dùng khối Tủ của Farmer's Delight.
 public class ExpandedDelight implements ModInitializer {
-	public static final String MODID = "expandeddelight";
-	public static final Logger LOGGER = LogManager.getLogger();
+    public static final String MODID = "expandeddelight";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
 
-	@Override
-	public void onInitialize() {
-		EDConfig.bootstrap();
-		EDBlocks.register();
-		EDItems.register();
-		EDDataComponents.register();
-		EDBlockEntityTypes.register();
-		EDMenuTypes.register();
-		EDRecipeTypes.register();
-		EDRecipeSerializers.register();
-		EDTabs.register();
-		EDEntityTypes.register();
+    @Override
+    public void onInitialize() {
+        EDWoodTypes.init();
+        EDBlocks.init();
+        EDItems.init();
+        EDBlockEntityTypes.init();
+        EDMenuTypes.init();
+        EDRecipes.init();
+        EDEntityTypes.init();
+        EDEvents.init();
+    }
 
-		EDTreePlacers.register();
-		EDWoodTypes.bootstrap();
-
-		EDEvents.register();
-		JuicerBlockEntity.init();
-
-		EDNetworking.init();
-		LOGGER.info("Expanded Delight is loading...");
-	}
-
-	public static ResourceLocation loc(String path) {
-		return ResourceLocation.fromNamespaceAndPath(MODID, path);
-	}
+    public static Identifier loc(String path) {
+        return Identifier.fromNamespaceAndPath(MODID, path);
+    }
 }

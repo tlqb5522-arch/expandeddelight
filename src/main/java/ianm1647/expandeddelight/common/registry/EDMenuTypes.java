@@ -1,21 +1,20 @@
 package ianm1647.expandeddelight.common.registry;
 
-import ianm1647.expandeddelight.common.block.entity.container.JuicerMenu;
-import ianm1647.expandeddelight.common.utility.RegUtils;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import ianm1647.expandeddelight.ExpandedDelight;
+import ianm1647.expandeddelight.common.menu.JuicerMenu;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.MenuType;
 
-import java.util.function.Supplier;
-
-public class EDMenuTypes {
-    public static Supplier<MenuType<JuicerMenu>> JUICER;
-
-    public EDMenuTypes() {
+public final class EDMenuTypes {
+    private EDMenuTypes() {
     }
 
-    public static void register() {
-        JUICER = RegUtils.regMenu("juicer", () -> new ExtendedScreenHandlerType<>(JuicerMenu::new, BlockPos.STREAM_CODEC));
+    public static final MenuType<JuicerMenu> JUICER = Registry.register(BuiltInRegistries.MENU, ExpandedDelight.loc("juicer"),
+            new ExtendedMenuType<>(JuicerMenu::new, BlockPos.STREAM_CODEC));
+
+    public static void init() {
     }
 }
-

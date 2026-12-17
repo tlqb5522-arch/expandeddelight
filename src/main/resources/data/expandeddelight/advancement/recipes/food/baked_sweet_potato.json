@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:baked_sweet_potato"
+        "recipes": "expandeddelight:baked_sweet_potato"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

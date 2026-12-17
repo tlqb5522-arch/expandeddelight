@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:salt_rock_from_blasting"
+        "recipes": "expandeddelight:salt_rock_from_blasting"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:sweet_potato_crate"
+        "recipes": "expandeddelight:sweet_potato_crate"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

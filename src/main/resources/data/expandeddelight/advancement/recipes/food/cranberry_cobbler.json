@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cranberry_cobbler"
+        "recipes": "expandeddelight:cranberry_cobbler"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

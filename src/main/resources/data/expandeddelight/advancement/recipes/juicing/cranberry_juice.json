@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:juicing/cranberry_juice"
+        "recipes": "expandeddelight:juicing/cranberry_juice"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

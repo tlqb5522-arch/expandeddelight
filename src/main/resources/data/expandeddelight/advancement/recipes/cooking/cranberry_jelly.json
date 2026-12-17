@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cooking/cranberry_jelly"
+        "recipes": "expandeddelight:cooking/cranberry_jelly"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

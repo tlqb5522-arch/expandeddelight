@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:crushing_mallet"
+        "recipes": "expandeddelight:crushing_mallet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

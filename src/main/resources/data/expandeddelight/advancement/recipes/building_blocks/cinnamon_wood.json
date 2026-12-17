@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cinnamon_wood"
+        "recipes": "expandeddelight:cinnamon_wood"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

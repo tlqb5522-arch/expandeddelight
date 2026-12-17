@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:peanut_butter_honey_sandwich"
+        "recipes": "expandeddelight:peanut_butter_honey_sandwich"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

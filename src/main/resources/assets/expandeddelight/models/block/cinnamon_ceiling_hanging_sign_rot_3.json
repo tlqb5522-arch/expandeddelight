@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_hanging_sign_rot_3",
+  "textures": {
+    "all": "expandeddelight:block/cinnamon_hanging_sign",
+    "particle": "expandeddelight:block/stripped_cinnamon_log"
+  }
+}

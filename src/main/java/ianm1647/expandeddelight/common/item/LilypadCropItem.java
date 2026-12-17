@@ -1,14 +1,12 @@
 package ianm1647.expandeddelight.common.item;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -17,41 +15,33 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
+// Quả nam việt quất: nhìn vào nước nguồn thì trồng cây lên mặt nước, không thì ăn như thường.
 public class LilypadCropItem extends Item {
     private final Block block;
 
-    public LilypadCropItem(Block block1, Properties properties) {
+    public LilypadCropItem(Block block, Properties properties) {
         super(properties);
-        block = block1;
+        this.block = block;
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack itemstack = player.getItemInHand(hand);
-        FoodProperties foodproperties = itemstack.getComponents().get(DataComponents.FOOD);
-        BlockHitResult hitresult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.WATER);
-        BlockPos pos = hitresult.getBlockPos();
-        if (foodproperties != null && !level.getBlockState(pos).getFluidState().isSource()) {
-            if (player.canEat(foodproperties.canAlwaysEat())) {
-                player.startUsingItem(hand);
-                return InteractionResultHolder.consume(itemstack);
-            } else {
-                return InteractionResultHolder.fail(itemstack);
-            }
-        }
-        if (hitresult.getType() == HitResult.Type.MISS) {
-            return InteractionResultHolder.pass(itemstack);
-        } else {
-            if (hitresult.getType() == HitResult.Type.BLOCK && level.getBlockState(pos).getFluidState().isSource() && !player.isUnderWater()) {
-                if (!level.isClientSide) {
-                    level.setBlock(pos.above(), block.defaultBlockState(), 2);
-                    itemstack.consume(1, player);
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
+        if (hit.getType() == HitResult.Type.BLOCK && !player.isUnderWater()) {
+            BlockPos pos = hit.getBlockPos();
+            BlockPos above = pos.above();
+            if (level.getFluidState(pos).isSource() && level.isEmptyBlock(above)
+                    && block.defaultBlockState().canSurvive(level, above)) {
+                if (!level.isClientSide()) {
+                    level.setBlock(above, block.defaultBlockState(), 2);
+                    stack.consume(1, player);
+                    player.awardStat(Stats.ITEM_USED.get(this));
                 }
-                level.playSound(player, pos, SoundEvents.WET_GRASS_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
-                player.awardStat(Stats.ITEM_USED.get(this));
-                return InteractionResultHolder.sidedSuccess(itemstack, level.isClientSide());
+                level.playSound(player, pos, SoundEvents.WET_GRASS_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                return InteractionResult.SUCCESS;
             }
         }
-        return InteractionResultHolder.pass(itemstack);
+        return super.use(level, player, hand);
     }
 }

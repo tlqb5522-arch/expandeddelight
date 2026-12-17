@@ -1,0 +1,151 @@
+package ianm1647.expandeddelight.common.menu;
+
+import ianm1647.expandeddelight.common.block.entity.JuicerBlockEntity;
+import ianm1647.expandeddelight.common.registry.EDBlocks;
+import ianm1647.expandeddelight.common.registry.EDMenuTypes;
+import ianm1647.expandeddelight.common.registry.EDTags;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.*;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import vectorwing.farmersdelight.refabricated.inventory.RecipeWrapper;
+import vectorwing.farmersdelight.refabricated.inventory.ItemStackHandler;
+import vectorwing.farmersdelight.refabricated.inventory.ItemHandlerSlot;
+
+import java.util.List;
+import java.util.Objects;
+
+public class JuicerMenu extends AbstractContainerMenu
+{
+	public static final Identifier EMPTY_CONTAINER_SLOT_BOWL = Identifier.fromNamespaceAndPath("expandeddelight", "container/slot/bottle");
+
+	public static final int INDEX_MEAL = 2;
+	public static final int INDEX_CONTAINER = 3;
+	public static final int INDEX_OUTPUT = 4;
+
+	public final JuicerBlockEntity blockEntity;
+	public final ItemStackHandler inventory;
+	private final ContainerData cookingPotData;
+	private final ContainerLevelAccess canInteractWithCallable;
+	protected final Level level;
+
+	public JuicerMenu(final int windowId, final Inventory playerInventory, final BlockPos data) {
+		this(windowId, playerInventory, getTileEntity(playerInventory, data), new SimpleContainerData(4));
+	}
+
+	public JuicerMenu(final int windowId, final Inventory playerInventory, final JuicerBlockEntity blockEntity, ContainerData cookingPotData) {
+		super(EDMenuTypes.JUICER, windowId);
+		this.blockEntity = blockEntity;
+		this.inventory = blockEntity.getInventory();
+		this.cookingPotData = cookingPotData;
+		this.level = playerInventory.player.level();
+		this.canInteractWithCallable = ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos());
+
+		// Vị trí ô theo ảnh giao diện của Máy ép (textures/gui/juicer.png)
+		int startX = 8;
+		int startY = 18;
+		int borderSlotSize = 18;
+		this.addSlot(new ItemHandlerSlot(inventory, 0, 42, 23));
+		this.addSlot(new ItemHandlerSlot(inventory, 1, 42, 41));
+
+		// Đồ uống vừa ép
+		this.addSlot(new JuicerDrinkSlot(inventory, 2, 118, 26));
+
+		// Chai rỗng
+		this.addSlot(new ItemHandlerSlot(inventory, 3, 86, 55)
+		{
+			public Identifier getNoItemIcon() {
+				return EMPTY_CONTAINER_SLOT_BOWL;
+			}
+		});
+
+		// Thành phẩm
+		this.addSlot(new JuicerResultSlot(playerInventory.player, blockEntity, inventory, 4, 118, 55));
+
+		// Main Player Inventory
+		int startPlayerInvY = startY * 4 + 12;
+		for (int row = 0; row < 3; ++row) {
+			for (int column = 0; column < 9; ++column) {
+				this.addSlot(new Slot(playerInventory, 9 + (row * 9) + column, startX + (column * borderSlotSize),
+						startPlayerInvY + (row * borderSlotSize)));
+			}
+		}
+
+		// Hotbar
+		for (int column = 0; column < 9; ++column) {
+			this.addSlot(new Slot(playerInventory, column, startX + (column * borderSlotSize), 142));
+		}
+
+		this.addDataSlots(cookingPotData);
+	}
+
+	private static JuicerBlockEntity getTileEntity(final Inventory playerInventory, final BlockPos data) {
+		Objects.requireNonNull(playerInventory, "playerInventory cannot be null");
+		Objects.requireNonNull(data, "data cannot be null");
+		final BlockEntity blockEntity = playerInventory.player.level().getBlockEntity(data);
+		if (blockEntity instanceof JuicerBlockEntity cookingPotBlockEntity) {
+			return cookingPotBlockEntity;
+		}
+		throw new IllegalStateException("Block entity is not correct! " + blockEntity);
+	}
+
+	@Override
+	public boolean stillValid(Player playerIn) {
+		return stillValid(canInteractWithCallable, playerIn, EDBlocks.JUICER);
+	}
+
+	@Override
+	public ItemStack quickMoveStack(Player playerIn, int index) {
+		int indexInventoryStart = INDEX_OUTPUT + 1;
+		int indexInventoryEnd = indexInventoryStart + 36;
+		ItemStack slotStackCopy = ItemStack.EMPTY;
+		Slot slot = this.slots.get(index);
+		if (slot.hasItem()) {
+			ItemStack slotStack = slot.getItem();
+			slotStackCopy = slotStack.copy();
+			if (index == INDEX_OUTPUT) {
+				if (!this.moveItemStackTo(slotStack, indexInventoryStart, indexInventoryEnd, true)) {
+					return ItemStack.EMPTY;
+				}
+			} else if (index > INDEX_OUTPUT) {
+				if (slotStack.is(EDTags.VALID_JUICER_CONTAINERS) || slotStack.is(blockEntity.getContainer().getItem())) {
+					if (!this.moveItemStackTo(slotStack, INDEX_CONTAINER, INDEX_OUTPUT, false)) {
+						return ItemStack.EMPTY;
+					}
+				} else if (!this.moveItemStackTo(slotStack, 0, INDEX_MEAL, false)) {
+					return ItemStack.EMPTY;
+				}
+			} else if (!this.moveItemStackTo(slotStack, indexInventoryStart, indexInventoryEnd, false)) {
+				return ItemStack.EMPTY;
+			}
+
+			if (slotStack.isEmpty()) {
+				slot.set(ItemStack.EMPTY);
+			} else {
+				slot.setChanged();
+			}
+
+			if (slotStack.getCount() == slotStackCopy.getCount()) {
+				return ItemStack.EMPTY;
+			}
+
+			slot.onTake(playerIn, slotStack);
+		}
+		return slotStackCopy;
+	}
+
+	public int getCookProgressionScaled() {
+		int i = this.cookingPotData.get(0);
+		int j = this.cookingPotData.get(1);
+		return j != 0 && i != 0 ? i * 24 / j : 0;
+	}
+
+}

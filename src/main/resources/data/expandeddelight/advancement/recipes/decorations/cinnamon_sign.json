@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cinnamon_sign"
+        "recipes": "expandeddelight:cinnamon_sign"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

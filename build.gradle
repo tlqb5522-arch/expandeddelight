@@ -1,102 +1,62 @@
+// Bản port 26.3: Loom không remap (26.x không còn obfuscate), tên Mojang.
 plugins {
-	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
-	id 'maven-publish'
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
 }
 
 version = project.mod_version
 group = project.maven_group
 
 base {
-	archivesName = project.archives_base_name
+    archivesName = project.archives_base_name
 }
 
 repositories {
-	maven { url = "https://maven.parchmentmc.org" }
-	maven { url = "https://maven.fabricmc.net/" }
-	maven { url = 'https://jitpack.io' }
-	maven { url = "https://maven.blamejared.com/" }
-	maven { url = 'https://maven.greenhouse.lgbt/releases/' }
-}
-
-fabricApi {
-	configureDataGeneration {
-		client = true
-	}
+    flatDir { dirs 'libs' }
 }
 
 loom {
-	accessWidenerPath = file("src/main/resources/expandeddelight.accesswidener")
+    splitEnvironmentSourceSets()
+
+    mods {
+        "expandeddelight" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
 }
 
 dependencies {
-	// To change the versions see the gradle.properties file
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.layered() {
-		it.officialMojangMappings {
-			setNameSyntheticMembers(false)
-		}
-		it.parchment("org.parchmentmc.data:parchment-${project.parchment_version}")
-	}
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-	include(modImplementation("com.github.Chocohead:Fabric-ASM:${fabric_asm_version}")) {
-		exclude (group: "net.fabricmc.fabric-api")
-	}
-
-	modImplementation("vectorwing:FarmersDelight:${delight_version}") {
-		exclude(group: "net.fabricmc")
-	}
-
-	modCompileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
-	modCompileOnly("mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}")
-	modLocalRuntime("mezz.jei:jei-${minecraft_version}-fabric:${jei_version}")
+    // Farmer's Delight Refabricated: đặt jar 26.3 vào libs
+    implementation files("libs/FarmersDelight-${project.fdrf_version}.jar")
 }
 
 processResources {
-	inputs.property "version", project.version
+    inputs.property "version", project.version
 
-	filesMatching("fabric.mod.json") {
-		expand "version": inputs.properties.version
-	}
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 21
+    options.encoding = "UTF-8"
+    options.release = 25
+    options.compilerArgs << "-Xmaxerrs" << "2000"
 }
 
 java {
-	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-	// if it is present.
-	// If you remove this line, sources will not be generated.
-	withSourcesJar()
-
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
 jar {
-	inputs.property "archivesName", project.base.archivesName
-
-	from("LICENSE") {
-		rename { "${it}_${inputs.properties.archivesName}"}
-	}
-}
-
-// configure the maven publication
-publishing {
-	publications {
-		create("mavenJava", MavenPublication) {
-			artifactId = project.archives_base_name
-			from components.java
-		}
-	}
-
-	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-	repositories {
-		// Add repositories to publish to here.
-		// Notice: This block does NOT have the same function as the block in the top level.
-		// The repositories here will be used for publishing your artifact, not for
-		// retrieving dependencies.
-	}
+    from("LICENSE") {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
 }

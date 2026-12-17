@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cinnamon_fence"
+        "recipes": "expandeddelight:cinnamon_fence"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

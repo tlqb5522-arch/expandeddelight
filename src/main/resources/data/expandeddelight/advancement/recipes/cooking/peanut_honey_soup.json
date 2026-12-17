@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cooking/peanut_honey_soup"
+        "recipes": "expandeddelight:cooking/peanut_honey_soup"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

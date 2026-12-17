@@ -1,349 +1,228 @@
 package ianm1647.expandeddelight.common.registry;
 
-import com.google.common.collect.Sets;
-import ianm1647.expandeddelight.common.entity.CinnamonBoat;
-import ianm1647.expandeddelight.common.item.CinnamonBoatItem;
-import ianm1647.expandeddelight.common.item.JellyItem;
+import ianm1647.expandeddelight.ExpandedDelight;
 import ianm1647.expandeddelight.common.item.JuicerItem;
 import ianm1647.expandeddelight.common.item.LilypadCropItem;
-import ianm1647.expandeddelight.common.utility.RegUtils;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BoatItem;
+import net.minecraft.world.item.HangingSignItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.StandingAndWallBlockItem;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.consume_effects.ClearAllStatusEffectsConsumeEffect;
+import net.minecraft.world.level.block.Block;
+import vectorwing.farmersdelight.common.FoodValues;
 import vectorwing.farmersdelight.common.item.ConsumableItem;
-import vectorwing.farmersdelight.common.item.DrinkableItem;
-import vectorwing.farmersdelight.common.item.MilkBottleItem;
 import vectorwing.farmersdelight.common.registry.ModEffects;
 
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.function.Supplier;
-
-public class EDItems {
-    public static LinkedHashSet<Supplier<Item>> CREATIVE_TAB_ITEMS;
-
-    public static Supplier<Item> CINNAMON_SAPLING;
-    public static Supplier<Item> CINNAMON_LEAVES;
-    public static Supplier<Item> CINNAMON_LOG;
-    public static Supplier<Item> CINNAMON_WOOD;
-    public static Supplier<Item> CINNAMON_STRIPPED_LOG;
-    public static Supplier<Item> CINNAMON_STRIPPED_WOOD;
-    public static Supplier<Item> CINNAMON_PLANKS;
-    public static Supplier<Item> CINNAMON_STAIRS;
-    public static Supplier<Item> CINNAMON_SLAB;
-    public static Supplier<Item> CINNAMON_FENCE;
-    public static Supplier<Item> CINNAMON_FENCE_GATE;
-    public static Supplier<Item> CINNAMON_DOOR;
-    public static Supplier<Item> CINNAMON_TRAPDOOR;
-    public static Supplier<Item> CINNAMON_PRESSURE_PLATE;
-    public static Supplier<Item> CINNAMON_BUTTON;
-    public static Supplier<Item> CINNAMON_SIGN;
-    public static Supplier<Item> CINNAMON_HANGING_SIGN;
-    public static Supplier<Item> CINNAMON_CABINET;
-    public static Supplier<Item> CINNAMON_BOAT;
-    public static Supplier<Item> CINNAMON_CHEST_BOAT;
-
-    public static Supplier<Item> JUICER;
-    public static Supplier<Item> CASK;
-    public static Supplier<Item> MILK_CASK;
-    public static Supplier<Item> GOAT_MILK_CASK;
-    public static Supplier<Item> CHEESE_CASK;
-    public static Supplier<Item> GOAT_CHEESE_CASK;
-
-    public static Supplier<Item> ASPARAGUS_CRATE;
-    public static Supplier<Item> SWEET_POTATO_CRATE;
-    public static Supplier<Item> CHILI_PEPPER_CRATE;
-    public static Supplier<Item> CRANBERRY_BAG;
-
-    public static Supplier<Item> WILD_ASPARAGUS;
-    public static Supplier<Item> WILD_SWEET_POTATO;
-    public static Supplier<Item> WILD_CHILI_PEPPER;
-    public static Supplier<Item> WILD_PEANUTS;
-
-    public static Supplier<Item> SALT_ORE;
-    public static Supplier<Item> DEEPSLATE_SALT_ORE;
-
-    public static Supplier<Item> CRUSHING_MALLET;
-    public static Supplier<Item> GLASS_JAR;
-
-    public static Supplier<Item> CINNAMON_STICK;
-    public static Supplier<Item> CINNAMON;
-    public static Supplier<Item> SALT_ROCK;
-    public static Supplier<Item> SALT;
-
-    public static Supplier<Item> GOAT_MILK_BUCKET;
-    public static Supplier<Item> GOAT_MILK_BOTTLE;
-
-    public static Supplier<Item> ASPARAGUS;
-    public static Supplier<Item> ASPARAGUS_SEEDS;
-    public static Supplier<Item> SWEET_POTATO;
-    public static Supplier<Item> BAKED_SWEET_POTATO;
-    public static Supplier<Item> CHILI_PEPPER;
-    public static Supplier<Item> CHILI_PEPPER_SEEDS;
-    public static Supplier<Item> PEANUT;
-
-    public static Supplier<Item> ANCIENT_FRUIT;
-    public static Supplier<Item> ANCIENT_SEEDS;
-    public static Supplier<Item> CRANBERRIES;
-    public static Supplier<Item> CRANBERRY_PLANT;
-    public static Supplier<Item> LEMON;
-    public static Supplier<Item> LEMON_SEEDS;
-
-    public static Supplier<Item> CHEESE_WHEEL;
-    public static Supplier<Item> GOAT_CHEESE_WHEEL;
-    public static Supplier<Item> CHEESE_SLICE;
-    public static Supplier<Item> GOAT_CHEESE_SLICE;
-
-    public static Supplier<Item> CHEESE_SANDWICH;
-    public static Supplier<Item> GRILLED_CHEESE;
-    public static Supplier<Item> CRANBERRY_GOAT_CHESE_TOAST;
-    public static Supplier<Item> GOAT_CHEESE_SOUFFLE;
-
-    public static Supplier<Item> PEANUT_BUTTER;
-    public static Supplier<Item> PEANUT_BUTTER_SANDWICH;
-    public static Supplier<Item> PEANUT_BUTTER_HONEY_SANDWICH;
-    public static Supplier<Item> APPLE_JELLY_SANDWICH;
-    public static Supplier<Item> MELON_JELLY_SANDWICH;
-    public static Supplier<Item> SWEET_BERRY_JELLY_SANDWICH;
-    public static Supplier<Item> GLOW_BERRY_JELLY_SANDWICH;
-    public static Supplier<Item> CRANBERRY_JELLY_SANDWICH;
-
-    public static Supplier<Item> CHOCOLATE_COOKIE;
-    public static Supplier<Item> SUGAR_COOKIE;
-    public static Supplier<Item> SNICKERDOODLE;
-
-    public static Supplier<Item> CINNAMON_RICE;
-    public static Supplier<Item> CINNAMON_APPLES;
-
-    public static Supplier<Item> APPLE_JUICE;
-    public static Supplier<Item> SWEET_BERRY_JUICE;
-    public static Supplier<Item> GLOW_BERRY_JUICE;
-    public static Supplier<Item> CRANBERRY_JUICE;
-    public static Supplier<Item> LEMONADE;
-    public static Supplier<Item> SWEET_BERRY_LEMONADE;
-    public static Supplier<Item> GLOW_BERRY_LEMONADE;
-    public static Supplier<Item> CRANBERRY_LEMONADE;
-
-    public static Supplier<Item> APPLE_JELLY;
-    public static Supplier<Item> MELON_JELLY;
-    public static Supplier<Item> SWEET_BERRY_JELLY;
-    public static Supplier<Item> GLOW_BERRY_JELLY;
-    public static Supplier<Item> CRANBERRY_JELLY;
-
-    public static Supplier<Item> SWEET_ROLL;
-    public static Supplier<Item> BERRY_SWEET_ROLL;
-    public static Supplier<Item> GLOW_BERRY_SWEET_ROLL;
-
-    public static Supplier<Item> CRANBERRY_COBBLER;
-    public static Supplier<Item> CRANBERRY_COBBLER_SLICE;
-    public static Supplier<Item> HONEYED_GOAT_CHEESE_TART;
-    public static Supplier<Item> HONEYED_GOAT_CHEESE_TART_SLICE;
-    public static Supplier<Item> LEMON_MERINGUE_PIE;
-    public static Supplier<Item> LEMON_MERINGUE_PIE_SLICE;
-
-    public static Supplier<Item> PEANUT_SALAD;
-    public static Supplier<Item> SWEET_POTATO_SALAD;
-    public static Supplier<Item> GOAT_CHEESE_BEETROOT_SALAD;
-    public static Supplier<Item> CHILI_CUCUMBER_SALAD;
-
-    public static Supplier<Item> ASPARAGUS_SOUP;
-    public static Supplier<Item> ASPARAGUS_SOUP_CREAMY;
-    public static Supplier<Item> PEANUT_HONEY_SOUP;
-    public static Supplier<Item> CHICKEN_GOAT_CHEESE_SOUP;
-
-    public static Supplier<Item> MAC_AND_CHEESE;
-    public static Supplier<Item> ASPARAGUS_BACON_MEAL;
-    public static Supplier<Item> ASPARAGUS_MUSHROOM_PASTA;
-    public static Supplier<Item> ASPARAGUS_FRITTATA;
-    public static Supplier<Item> PEPERONATA;
-    public static Supplier<Item> CHILI_PEPPER_SALMON;
-    public static Supplier<Item> SWEET_POTATO_CASSEROLE;
-    public static Supplier<Item> CRANBERRY_CHICKEN;
-    public static Supplier<Item> GOAT_CHEESE_RATATOUILLE;
-
-    public EDItems() {}
-
-    public static void register() {
-        CREATIVE_TAB_ITEMS = Sets.newLinkedHashSet();
-
-        CINNAMON_SAPLING = registerWithTab("cinnamon_sapling", () -> new BlockItem(EDBlocks.CINNAMON_SAPLING.get(), basicItem()));
-        CINNAMON_LEAVES = registerWithTab("cinnamon_leaves", () -> new BlockItem(EDBlocks.CINNAMON_LEAVES.get(), basicItem()));
-        CINNAMON_LOG = registerWithTab("cinnamon_log", () -> new BlockItem(EDBlocks.CINNAMON_LOG.get(), basicItem()));
-        CINNAMON_WOOD = registerWithTab("cinnamon_wood", () -> new BlockItem(EDBlocks.CINNAMON_WOOD.get(), basicItem()));
-        CINNAMON_STRIPPED_LOG = registerWithTab("stripped_cinnamon_log", () -> new BlockItem(EDBlocks.CINNAMON_STRIPPED_LOG.get(), basicItem()));
-        CINNAMON_STRIPPED_WOOD = registerWithTab("stripped_cinnamon_wood", () -> new BlockItem(EDBlocks.CINNAMON_STRIPPED_WOOD.get(), basicItem()));
-        CINNAMON_PLANKS = registerWithTab("cinnamon_planks", () -> new BlockItem(EDBlocks.CINNAMON_PLANKS.get(), basicItem()));
-        CINNAMON_STAIRS = registerWithTab("cinnamon_stairs", () -> new BlockItem(EDBlocks.CINNAMON_STAIRS.get(), basicItem()));
-        CINNAMON_SLAB = registerWithTab("cinnamon_slab", () -> new BlockItem(EDBlocks.CINNAMON_SLAB.get(), basicItem()));
-        CINNAMON_FENCE = registerWithTab("cinnamon_fence", () -> new BlockItem(EDBlocks.CINNAMON_FENCE.get(), basicItem()));
-        CINNAMON_FENCE_GATE = registerWithTab("cinnamon_fence_gate", () -> new BlockItem(EDBlocks.CINNAMON_FENCE_GATE.get(), basicItem()));
-        CINNAMON_DOOR = registerWithTab("cinnamon_door", () -> new BlockItem(EDBlocks.CINNAMON_DOOR.get(), basicItem()));
-        CINNAMON_TRAPDOOR = registerWithTab("cinnamon_trapdoor", () -> new BlockItem(EDBlocks.CINNAMON_TRAPDOOR.get(), basicItem()));
-        CINNAMON_PRESSURE_PLATE = registerWithTab("cinnamon_pressure_plate", () -> new BlockItem(EDBlocks.CINNAMON_PRESSURE_PLATE.get(), basicItem()));
-        CINNAMON_BUTTON = registerWithTab("cinnamon_button", () -> new BlockItem(EDBlocks.CINNAMON_BUTTON.get(), basicItem()));
-        CINNAMON_SIGN = registerWithTab("cinnamon_sign", () -> new SignItem(basicItem(), EDBlocks.CINNAMON_SIGN.get(), EDBlocks.CINNAMON_WALL_SIGN.get()));
-        CINNAMON_HANGING_SIGN = registerWithTab("cinnamon_hanging_sign", () -> new HangingSignItem(EDBlocks.CINNAMON_CEILING_HANGING_SIGN.get(), EDBlocks.CINNAMON_WALL_HANGING_SIGN.get(), basicItem()));
-        CINNAMON_CABINET = registerWithTab("cinnamon_cabinet", () -> new BlockItem(EDBlocks.CINNAMON_CABINET.get(), basicItem()));
-        CINNAMON_BOAT = registerWithTab("cinnamon_boat", () -> new CinnamonBoatItem(false, CinnamonBoat.Type.CINNAMON, new Item.Properties().stacksTo(1)));
-        CINNAMON_CHEST_BOAT = registerWithTab("cinnamon_chest_boat", () -> new CinnamonBoatItem(true, CinnamonBoat.Type.CINNAMON, new Item.Properties().stacksTo(1)));
-
-        JUICER = registerWithTab("juicer", () -> new JuicerItem(EDBlocks.JUICER.get(), basicItem()));
-        CASK = registerWithTab("cask", () -> new BlockItem(EDBlocks.CASK.get(), basicItem()));
-        MILK_CASK = registerWithoutTab("milk_cask", () -> new BlockItem(EDBlocks.MILK_CASK.get(), basicItem()));
-        CHEESE_CASK = registerWithoutTab("cheese_cask", () -> new BlockItem(EDBlocks.CHEESE_CASK.get(), basicItem()));
-        GOAT_MILK_CASK = registerWithoutTab("goat_milk_cask", () -> new BlockItem(EDBlocks.GOAT_MILK_CASK.get(), basicItem()));
-        GOAT_CHEESE_CASK = registerWithoutTab("goat_cheese_cask", () -> new BlockItem(EDBlocks.GOAT_CHEESE_CASK.get(), basicItem()));
-
-        ASPARAGUS_CRATE = registerWithTab("asparagus_crate", () -> new BlockItem(EDBlocks.ASPARAGUS_CRATE.get(), basicItem()));
-        SWEET_POTATO_CRATE = registerWithTab("sweet_potato_crate", () -> new BlockItem(EDBlocks.SWEET_POTATO_CRATE.get(), basicItem()));
-        CHILI_PEPPER_CRATE = registerWithTab("chili_pepper_crate", () -> new BlockItem(EDBlocks.CHILI_PEPPER_CRATE.get(), basicItem()));
-        CRANBERRY_BAG = registerWithTab("cranberry_bag", () -> new BlockItem(EDBlocks.CRANBERRY_BAG.get(), basicItem()));
-
-        WILD_ASPARAGUS = registerWithTab("wild_asparagus", () -> new BlockItem(EDBlocks.WILD_ASPARAGUS.get(), basicItem()));
-        WILD_SWEET_POTATO = registerWithTab("wild_sweet_potato", () -> new BlockItem(EDBlocks.WILD_SWEET_POTATO.get(), basicItem()));
-        WILD_CHILI_PEPPER = registerWithTab("wild_chili_pepper", () -> new BlockItem(EDBlocks.WILD_CHILI_PEPPER.get(), basicItem()));
-        WILD_PEANUTS = registerWithTab("wild_peanuts", () -> new BlockItem(EDBlocks.WILD_PEANUTS.get(), basicItem()));
-        CRANBERRY_PLANT = registerWithoutTab("cranberry_plant", () -> new BlockItem(EDBlocks.CRANBERRY_PLANT.get(), basicItem()));
-
-        SALT_ORE = registerWithTab("salt_ore", () -> new BlockItem(EDBlocks.SALT_ORE.get(), basicItem()));
-        DEEPSLATE_SALT_ORE = registerWithTab("deepslate_salt_ore", () -> new BlockItem(EDBlocks.DEEPSLATE_SALT_ORE.get(), basicItem()));
-
-        CRUSHING_MALLET = registerWithTab("crushing_mallet", () -> new Item(basicItem().durability(64).stacksTo(1)));
-        GLASS_JAR = registerWithTab("glass_jar", () -> new Item(basicItem()));
-
-        CINNAMON_STICK = registerWithTab("cinnamon_stick", () -> new Item(basicItem()));
-        CINNAMON = registerWithTab("cinnamon", () -> new Item(basicItem()));
-        SALT_ROCK = registerWithTab("salt_rock", () -> new Item(basicItem()));
-        SALT = registerWithTab("salt", () -> new Item(basicItem()));
-
-        GOAT_MILK_BUCKET = registerWithTab("goat_milk_bucket", () -> new MilkBucketItem(basicItem().craftRemainder(Items.BUCKET).stacksTo(1)));
-        GOAT_MILK_BOTTLE = registerWithTab("goat_milk_bottle", () -> new MilkBottleItem(basicItem().craftRemainder(Items.GLASS_BOTTLE).stacksTo(16)));
-
-        ASPARAGUS_SEEDS = registerWithTab("asparagus_seeds", () -> new ItemNameBlockItem(EDBlocks.ASPARAGUS_CROP.get(), basicItem()));
-        ASPARAGUS = registerWithTab("asparagus", () -> new Item(foodItem(2, 0.2f)));
-        SWEET_POTATO = registerWithTab("sweet_potato", () -> new BlockItem(EDBlocks.SWEET_POTATO_CROP.get(), foodItem(2, 0.2f)));
-        CHILI_PEPPER_SEEDS = registerWithTab("chili_pepper_seeds", () -> new ItemNameBlockItem(EDBlocks.CHILI_PEPPER_CROP.get(), basicItem()));
-        CHILI_PEPPER = registerWithTab("chili_pepper", () -> new Item(foodItem(2, 0.1f)));
-        PEANUT = registerWithTab("peanut", () -> new BlockItem(EDBlocks.PEANUT_CROP.get(), foodItem(1, 0f)));
-        CRANBERRIES = registerWithTab("cranberries", () -> new LilypadCropItem(EDBlocks.CRANBERRY_PLANT.get(), foodItem(2, 0.5f)));
-
-        BAKED_SWEET_POTATO = registerWithTab("baked_sweet_potato", () -> new Item(foodItem(6, 0.4f)));
-
-        CHEESE_WHEEL = registerWithTab("cheese_wheel", () -> new BlockItem(EDBlocks.CHEESE_WHEEL.get(), basicItem()));
-        CHEESE_SLICE = registerWithTab("cheese_slice", () -> new Item(foodItem(2, 0.2f)));
-        GOAT_CHEESE_WHEEL = registerWithTab("goat_cheese_wheel", () -> new BlockItem(EDBlocks.GOAT_CHEESE_WHEEL.get(), basicItem()));
-        GOAT_CHEESE_SLICE = registerWithTab("goat_cheese_slice", () -> new Item(foodItem(2, 0.2f)));
-
-        CHEESE_SANDWICH = registerWithTab("cheese_sandwich", () -> new Item(foodItem(5, 0.3f)));
-        GRILLED_CHEESE = registerWithTab("grilled_cheese", () -> new Item(foodItem(8, 0.5f)));
-        CRANBERRY_GOAT_CHESE_TOAST = registerWithTab("cranberry_goat_cheese_toast", () -> new Item(foodItem(4, 0.6f)));
-
-        PEANUT_BUTTER = registerWithTab("peanut_butter", () -> new Item(foodItem(2, 0.3f).craftRemainder(Items.BOWL)));
-        PEANUT_BUTTER_SANDWICH = registerWithTab("peanut_butter_sandwich", () -> new Item(foodItem(6, 0.4f)));
-        PEANUT_BUTTER_HONEY_SANDWICH = registerWithTab("peanut_butter_honey_sandwich", () -> new Item(foodItem(7, 0.5f)));
-        SWEET_BERRY_JELLY_SANDWICH = registerWithTab("sweet_berry_jelly_sandwich", () -> new Item(foodItem(7, 0.5f)));
-        GLOW_BERRY_JELLY_SANDWICH = registerWithTab("glow_berry_jelly_sandwich", () -> new Item(foodItem(7, 0.5f)));
-        CRANBERRY_JELLY_SANDWICH = registerWithTab("cranberry_jelly_sandwich", () -> new Item(foodItem(7, 0.6f)));
-
-        SWEET_ROLL = registerWithTab("sweet_roll", () -> new Item(foodItem(5, 0.3f)));
-        BERRY_SWEET_ROLL = registerWithTab("berry_sweet_roll", () -> new Item(foodItem(6, 0.5f)));
-        GLOW_BERRY_SWEET_ROLL = registerWithTab("glow_berry_sweet_roll", () -> new Item(foodItem(6, 0.5f)));
-
-        CRANBERRY_COBBLER = registerWithTab("cranberry_cobbler", () -> new BlockItem(EDBlocks.CRANBERRY_COBBLER.get(), basicItem()));
-        CRANBERRY_COBBLER_SLICE = registerWithTab("cranberry_cobbler_slice", () -> new Item(pieSliceItem(3, 0.3f)));
-        HONEYED_GOAT_CHEESE_TART = registerWithTab("honeyed_goat_cheese_tart", () -> new BlockItem(EDBlocks.HONEYED_GOAT_CHEESE_TART.get(), basicItem()));
-        HONEYED_GOAT_CHEESE_TART_SLICE = registerWithTab("honeyed_goat_cheese_tart_slice", () -> new Item(pieSliceItem(4, 0.5f)));
-
-        CHOCOLATE_COOKIE = registerWithTab("chocolate_cookie", () -> new Item(foodItem(2, 0.3f)));
-        SUGAR_COOKIE = registerWithTab("sugar_cookie", () -> new Item(foodItem(2, 0.3f)));
-        SNICKERDOODLE = registerWithTab("snickerdoodle", () -> new Item(foodItem(2, 0.4f)));
-
-        CINNAMON_RICE = registerWithTab("cinnamon_rice", () -> new Item(foodItem(7, 0.5f).craftRemainder(Items.BOWL)));
-        CINNAMON_APPLES = registerWithTab("cinnamon_apples", () -> new Item(foodItem(7, 0.5f).craftRemainder(Items.BOWL)));
-
-        APPLE_JUICE = registerWithTab("apple_juice", () -> new DrinkableItem(drinkItem(1, 1.2f, MobEffects.MOVEMENT_SPEED), true));
-        SWEET_BERRY_JUICE = registerWithTab("sweet_berry_juice", () -> new DrinkableItem(drinkItem(1, 1.2f, MobEffects.HEALTH_BOOST), true));
-        GLOW_BERRY_JUICE = registerWithTab("glow_berry_juice", () -> new DrinkableItem(drinkItem(1, 1.2f, MobEffects.NIGHT_VISION), true));
-        CRANBERRY_JUICE = registerWithTab("cranberry_juice", () -> new DrinkableItem(drinkItem(1, 1.2f, MobEffects.ABSORPTION), true));
-
-        SWEET_BERRY_JELLY = registerWithTab("sweet_berry_jelly", () -> new JellyItem(jellyItem(3, 0.6f, MobEffects.HEALTH_BOOST), true));
-        GLOW_BERRY_JELLY = registerWithTab("glow_berry_jelly", () -> new JellyItem(jellyItem(3, 0.6f, MobEffects.NIGHT_VISION), true));
-        CRANBERRY_JELLY = registerWithTab("cranberry_jelly", () -> new JellyItem(jellyItem(3, 0.6f, MobEffects.ABSORPTION), true));
-
-        PEANUT_SALAD = registerWithTab("peanut_salad", () -> new ConsumableItem(saladItem(8, 0.6f)));
-        SWEET_POTATO_SALAD = registerWithTab("sweet_potato_salad", () -> new ConsumableItem(saladItem(8, 0.4f)));
-        GOAT_CHEESE_BEETROOT_SALAD = registerWithTab("goat_cheese_beetroot_salad", () -> new ConsumableItem(saladItem(7, 0.3f)));
-
-        ASPARAGUS_SOUP = registerWithTab("asparagus_soup", () -> new ConsumableItem(stewItem(10, 0.8f)));
-        ASPARAGUS_SOUP_CREAMY = registerWithTab("asparagus_soup_creamy", () -> new ConsumableItem(stewItem(11, 0.9f)));
-        PEANUT_HONEY_SOUP = registerWithTab("peanut_honey_soup", () -> new ConsumableItem(stewItem(10, 0.8f)));
-        MAC_AND_CHEESE = registerWithTab("mac_and_cheese", () -> new ConsumableItem(stewItem(12, 0.8f)));
-
-        ASPARAGUS_BACON_MEAL = registerWithTab("asparagus_and_bacon_cheesy", () -> new ConsumableItem(mealItem(10, 0.8f)));
-        ASPARAGUS_MUSHROOM_PASTA = registerWithTab("asparagus_mushroom_pasta", () -> new ConsumableItem(mealItem(12, 0.9f)));
-        ASPARAGUS_FRITTATA = registerWithTab("asparagus_frittata", () -> new ConsumableItem(mealItem(11, 0.8f)));
-        PEPERONATA = registerWithTab("peperonata", () -> new ConsumableItem(mealItem(12, 0.9f)));
-        CHILI_PEPPER_SALMON = registerWithTab("chili_pepper_salmon", () -> new ConsumableItem(mealItem(13, 1.0f)));
-        CRANBERRY_CHICKEN = registerWithTab("cranberry_chicken", () -> new ConsumableItem(mealItem(10, 0.8f)));
-        SWEET_POTATO_CASSEROLE = registerWithTab("sweet_potato_casserole", () -> new ConsumableItem(mealItem(11, 0.8f)));
-
+public final class EDItems {
+    private EDItems() {
     }
 
-    public static Supplier<Item> registerWithTab(String name, Supplier<Item> supplier) {
-        Supplier<Item> item = RegUtils.regItem(name, supplier);
-        ItemGroupEvents.modifyEntriesEvent(EDTabs.ED_TAB_KEY).register(entries -> entries.accept(item.get()));
+    // Thứ tự trong tab sáng tạo
+    public static final List<Item> TAB = new ArrayList<>();
+
+    public static final Item CINNAMON_SAPLING = block(EDBlocks.CINNAMON_SAPLING);
+    public static final Item CINNAMON_LEAVES = block(EDBlocks.CINNAMON_LEAVES);
+    public static final Item CINNAMON_LOG = block(EDBlocks.CINNAMON_LOG);
+    public static final Item CINNAMON_WOOD = block(EDBlocks.CINNAMON_WOOD);
+    public static final Item CINNAMON_STRIPPED_LOG = block(EDBlocks.CINNAMON_STRIPPED_LOG);
+    public static final Item CINNAMON_STRIPPED_WOOD = block(EDBlocks.CINNAMON_STRIPPED_WOOD);
+    public static final Item CINNAMON_PLANKS = block(EDBlocks.CINNAMON_PLANKS);
+    public static final Item CINNAMON_STAIRS = block(EDBlocks.CINNAMON_STAIRS);
+    public static final Item CINNAMON_SLAB = block(EDBlocks.CINNAMON_SLAB);
+    public static final Item CINNAMON_FENCE = block(EDBlocks.CINNAMON_FENCE);
+    public static final Item CINNAMON_FENCE_GATE = block(EDBlocks.CINNAMON_FENCE_GATE);
+    public static final Item CINNAMON_DOOR = block(EDBlocks.CINNAMON_DOOR);
+    public static final Item CINNAMON_TRAPDOOR = block(EDBlocks.CINNAMON_TRAPDOOR);
+    public static final Item CINNAMON_PRESSURE_PLATE = block(EDBlocks.CINNAMON_PRESSURE_PLATE);
+    public static final Item CINNAMON_BUTTON = block(EDBlocks.CINNAMON_BUTTON);
+    public static final Item CINNAMON_SIGN = register("cinnamon_sign",
+            p -> new StandingAndWallBlockItem(EDBlocks.CINNAMON_SIGN, EDBlocks.CINNAMON_WALL_SIGN, Direction.DOWN, p), new Item.Properties().stacksTo(16).signText());
+    public static final Item CINNAMON_HANGING_SIGN = register("cinnamon_hanging_sign",
+            p -> new HangingSignItem(EDBlocks.CINNAMON_CEILING_HANGING_SIGN, EDBlocks.CINNAMON_WALL_HANGING_SIGN, p), new Item.Properties().stacksTo(16).signText());
+    public static final Item CINNAMON_CABINET = block(EDBlocks.CINNAMON_CABINET);
+    public static final Item CINNAMON_BOAT = register("cinnamon_boat", p -> new BoatItem(EDEntityTypes.CINNAMON_BOAT, p), new Item.Properties().stacksTo(1));
+    public static final Item CINNAMON_CHEST_BOAT = register("cinnamon_chest_boat", p -> new BoatItem(EDEntityTypes.CINNAMON_CHEST_BOAT, p), new Item.Properties().stacksTo(1));
+
+    public static final Item JUICER = register("juicer", p -> new JuicerItem(EDBlocks.JUICER, p), new Item.Properties().stacksTo(1).useBlockDescriptionPrefix());
+    public static final Item CASK = block(EDBlocks.CASK);
+    public static final Item MILK_CASK = hiddenBlock(EDBlocks.MILK_CASK);
+    public static final Item CHEESE_CASK = hiddenBlock(EDBlocks.CHEESE_CASK);
+    public static final Item GOAT_MILK_CASK = hiddenBlock(EDBlocks.GOAT_MILK_CASK);
+    public static final Item GOAT_CHEESE_CASK = hiddenBlock(EDBlocks.GOAT_CHEESE_CASK);
+
+    public static final Item ASPARAGUS_CRATE = block(EDBlocks.ASPARAGUS_CRATE);
+    public static final Item SWEET_POTATO_CRATE = block(EDBlocks.SWEET_POTATO_CRATE);
+    public static final Item CHILI_PEPPER_CRATE = block(EDBlocks.CHILI_PEPPER_CRATE);
+    public static final Item CRANBERRY_BAG = block(EDBlocks.CRANBERRY_BAG);
+
+    public static final Item WILD_ASPARAGUS = block(EDBlocks.WILD_ASPARAGUS);
+    public static final Item WILD_SWEET_POTATO = block(EDBlocks.WILD_SWEET_POTATO);
+    public static final Item WILD_CHILI_PEPPER = block(EDBlocks.WILD_CHILI_PEPPER);
+    public static final Item WILD_PEANUTS = block(EDBlocks.WILD_PEANUTS);
+    public static final Item CRANBERRY_PLANT = hiddenBlock(EDBlocks.CRANBERRY_PLANT);
+
+    public static final Item SALT_ORE = block(EDBlocks.SALT_ORE);
+    public static final Item DEEPSLATE_SALT_ORE = block(EDBlocks.DEEPSLATE_SALT_ORE);
+
+    public static final Item CRUSHING_MALLET = register("crushing_mallet", Item::new, new Item.Properties().durability(64));
+    public static final Item GLASS_JAR = register("glass_jar", Item::new, new Item.Properties());
+    public static final Item CINNAMON_STICK = register("cinnamon_stick", Item::new, new Item.Properties());
+    public static final Item CINNAMON = register("cinnamon", Item::new, new Item.Properties());
+    public static final Item SALT_ROCK = register("salt_rock", Item::new, new Item.Properties());
+    public static final Item SALT = register("salt", Item::new, new Item.Properties());
+
+    // Sữa dê: Xô xoá mọi hiệu ứng như Xô sữa, Chai xoá 1 hiệu ứng như Chai sữa của Farmer's Delight
+    public static final Item GOAT_MILK_BUCKET = register("goat_milk_bucket", p -> new ConsumableItem(p, false),
+            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)
+                    .component(DataComponents.CONSUMABLE, Consumables.defaultDrink().onConsume(ClearAllStatusEffectsConsumeEffect.INSTANCE).build()));
+    public static final Item GOAT_MILK_BOTTLE = register("goat_milk_bottle", p -> new ConsumableItem(p, false, true),
+            new Item.Properties().craftRemainder(Items.GLASS_BOTTLE).stacksTo(16).component(DataComponents.CONSUMABLE, FoodValues.ConsumableValues.MILK_BOTTLE));
+
+    // Nông sản
+    public static final Item ASPARAGUS_SEEDS = register("asparagus_seeds", p -> new BlockItem(EDBlocks.ASPARAGUS_CROP, p), new Item.Properties());
+    public static final Item ASPARAGUS = register("asparagus", Item::new, food(2, 0.2F));
+    public static final Item SWEET_POTATO = register("sweet_potato", p -> new BlockItem(EDBlocks.SWEET_POTATO_CROP, p), food(2, 0.2F));
+    public static final Item CHILI_PEPPER_SEEDS = register("chili_pepper_seeds", p -> new BlockItem(EDBlocks.CHILI_PEPPER_CROP, p), new Item.Properties());
+    public static final Item CHILI_PEPPER = register("chili_pepper", Item::new, food(2, 0.1F));
+    public static final Item PEANUT = register("peanut", p -> new BlockItem(EDBlocks.PEANUT_CROP, p), food(1, 0.0F));
+    public static final Item CRANBERRIES = register("cranberries", p -> new LilypadCropItem(EDBlocks.CRANBERRY_PLANT, p), food(2, 0.5F));
+    public static final Item BAKED_SWEET_POTATO = register("baked_sweet_potato", Item::new, food(6, 0.4F));
+
+    public static final Item CHEESE_WHEEL = block(EDBlocks.CHEESE_WHEEL);
+    public static final Item CHEESE_SLICE = register("cheese_slice", Item::new, food(2, 0.2F));
+    public static final Item GOAT_CHEESE_WHEEL = block(EDBlocks.GOAT_CHEESE_WHEEL);
+    public static final Item GOAT_CHEESE_SLICE = register("goat_cheese_slice", Item::new, food(2, 0.2F));
+
+    public static final Item CHEESE_SANDWICH = register("cheese_sandwich", Item::new, food(5, 0.3F));
+    public static final Item GRILLED_CHEESE = register("grilled_cheese", Item::new, food(8, 0.5F));
+    public static final Item CRANBERRY_GOAT_CHEESE_TOAST = register("cranberry_goat_cheese_toast", Item::new, food(4, 0.6F));
+
+    public static final Item PEANUT_BUTTER = register("peanut_butter", Item::new, food(2, 0.3F).craftRemainder(Items.BOWL));
+    public static final Item PEANUT_BUTTER_SANDWICH = register("peanut_butter_sandwich", Item::new, food(6, 0.4F));
+    public static final Item PEANUT_BUTTER_HONEY_SANDWICH = register("peanut_butter_honey_sandwich", Item::new, food(7, 0.5F));
+    public static final Item SWEET_BERRY_JELLY_SANDWICH = register("sweet_berry_jelly_sandwich", Item::new, food(7, 0.5F));
+    public static final Item GLOW_BERRY_JELLY_SANDWICH = register("glow_berry_jelly_sandwich", Item::new, food(7, 0.5F));
+    public static final Item CRANBERRY_JELLY_SANDWICH = register("cranberry_jelly_sandwich", Item::new, food(7, 0.6F));
+
+    public static final Item SWEET_ROLL = register("sweet_roll", Item::new, food(5, 0.3F));
+    public static final Item BERRY_SWEET_ROLL = register("berry_sweet_roll", Item::new, food(6, 0.5F));
+    public static final Item GLOW_BERRY_SWEET_ROLL = register("glow_berry_sweet_roll", Item::new, food(6, 0.5F));
+
+    public static final Item CRANBERRY_COBBLER = block(EDBlocks.CRANBERRY_COBBLER);
+    public static final Item CRANBERRY_COBBLER_SLICE = register("cranberry_cobbler_slice", Item::new, pieSlice(3, 0.3F));
+    public static final Item HONEYED_GOAT_CHEESE_TART = block(EDBlocks.HONEYED_GOAT_CHEESE_TART);
+    public static final Item HONEYED_GOAT_CHEESE_TART_SLICE = register("honeyed_goat_cheese_tart_slice", Item::new, pieSlice(4, 0.5F));
+
+    public static final Item CHOCOLATE_COOKIE = register("chocolate_cookie", Item::new, fastFood(2, 0.3F));
+    public static final Item SUGAR_COOKIE = register("sugar_cookie", Item::new, fastFood(2, 0.3F));
+    public static final Item SNICKERDOODLE = register("snickerdoodle", Item::new, fastFood(2, 0.4F));
+
+    public static final Item CINNAMON_RICE = register("cinnamon_rice", ConsumableItem::new, food(7, 0.5F).craftRemainder(Items.BOWL).stacksTo(16));
+    public static final Item CINNAMON_APPLES = register("cinnamon_apples", ConsumableItem::new, food(7, 0.5F).craftRemainder(Items.BOWL).stacksTo(16));
+
+    public static final Item APPLE_JUICE = register("apple_juice", p -> new ConsumableItem(p, true), drink(MobEffects.SPEED));
+    public static final Item SWEET_BERRY_JUICE = register("sweet_berry_juice", p -> new ConsumableItem(p, true), drink(MobEffects.HEALTH_BOOST));
+    public static final Item GLOW_BERRY_JUICE = register("glow_berry_juice", p -> new ConsumableItem(p, true), drink(MobEffects.NIGHT_VISION));
+    public static final Item CRANBERRY_JUICE = register("cranberry_juice", p -> new ConsumableItem(p, true), drink(MobEffects.ABSORPTION));
+
+    public static final Item SWEET_BERRY_JELLY = register("sweet_berry_jelly", p -> new ConsumableItem(p, true), jelly(MobEffects.HEALTH_BOOST));
+    public static final Item GLOW_BERRY_JELLY = register("glow_berry_jelly", p -> new ConsumableItem(p, true), jelly(MobEffects.NIGHT_VISION));
+    public static final Item CRANBERRY_JELLY = register("cranberry_jelly", p -> new ConsumableItem(p, true), jelly(MobEffects.ABSORPTION));
+
+    public static final Item PEANUT_SALAD = register("peanut_salad", p -> new ConsumableItem(p, true), bowl(8, 0.6F, FoodValues.ConsumableValues.MIXED_SALAD));
+    public static final Item SWEET_POTATO_SALAD = register("sweet_potato_salad", p -> new ConsumableItem(p, true), bowl(8, 0.4F, FoodValues.ConsumableValues.MIXED_SALAD));
+    public static final Item GOAT_CHEESE_BEETROOT_SALAD = register("goat_cheese_beetroot_salad", p -> new ConsumableItem(p, true), bowl(7, 0.3F, FoodValues.ConsumableValues.MIXED_SALAD));
+
+    public static final Item ASPARAGUS_SOUP = register("asparagus_soup", p -> new ConsumableItem(p, true), bowl(10, 0.8F, comfort()));
+    public static final Item ASPARAGUS_SOUP_CREAMY = register("asparagus_soup_creamy", p -> new ConsumableItem(p, true), bowl(11, 0.9F, comfort()));
+    public static final Item PEANUT_HONEY_SOUP = register("peanut_honey_soup", p -> new ConsumableItem(p, true), bowl(10, 0.8F, comfort()));
+    public static final Item MAC_AND_CHEESE = register("mac_and_cheese", p -> new ConsumableItem(p, true), bowl(12, 0.8F, comfort()));
+
+    public static final Item ASPARAGUS_BACON_MEAL = register("asparagus_and_bacon_cheesy", p -> new ConsumableItem(p, true), bowl(10, 0.8F, FoodValues.ConsumableValues.NOURISHMENT_MEDIUM_DURATION));
+    public static final Item ASPARAGUS_MUSHROOM_PASTA = register("asparagus_mushroom_pasta", p -> new ConsumableItem(p, true), bowl(12, 0.9F, FoodValues.ConsumableValues.NOURISHMENT_MEDIUM_DURATION));
+    public static final Item ASPARAGUS_FRITTATA = register("asparagus_frittata", p -> new ConsumableItem(p, true), bowl(11, 0.8F, FoodValues.ConsumableValues.NOURISHMENT_MEDIUM_DURATION));
+    public static final Item PEPERONATA = register("peperonata", p -> new ConsumableItem(p, true), bowl(12, 0.9F, FoodValues.ConsumableValues.NOURISHMENT_MEDIUM_DURATION));
+    public static final Item CHILI_PEPPER_SALMON = register("chili_pepper_salmon", p -> new ConsumableItem(p, true), bowl(13, 1.0F, FoodValues.ConsumableValues.NOURISHMENT_MEDIUM_DURATION));
+    public static final Item CRANBERRY_CHICKEN = register("cranberry_chicken", p -> new ConsumableItem(p, true), bowl(10, 0.8F, FoodValues.ConsumableValues.NOURISHMENT_MEDIUM_DURATION));
+    public static final Item SWEET_POTATO_CASSEROLE = register("sweet_potato_casserole", p -> new ConsumableItem(p, true), bowl(11, 0.8F, FoodValues.ConsumableValues.NOURISHMENT_MEDIUM_DURATION));
+
+    private static FoodProperties foodValues(int nutrition, float saturation) {
+        return new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build();
+    }
+
+    private static Item.Properties food(int nutrition, float saturation) {
+        return new Item.Properties().food(foodValues(nutrition, saturation));
+    }
+
+    private static Item.Properties fastFood(int nutrition, float saturation) {
+        return food(nutrition, saturation).component(DataComponents.CONSUMABLE, FoodValues.ConsumableValues.FAST_FOOD);
+    }
+
+    private static Item.Properties pieSlice(int nutrition, float saturation) {
+        return food(nutrition, saturation).component(DataComponents.CONSUMABLE, FoodValues.ConsumableValues.PIE_SLICE);
+    }
+
+    private static Item.Properties bowl(int nutrition, float saturation, Consumable consumable) {
+        return food(nutrition, saturation).component(DataComponents.CONSUMABLE, consumable).craftRemainder(Items.BOWL).stacksTo(16);
+    }
+
+    private static Consumable comfort() {
+        return Consumables.defaultFood()
+                .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(ModEffects.COMFORT, 2400, 0, false, false))).build();
+    }
+
+    private static Item.Properties drink(Holder<MobEffect> effect) {
+        return food(1, 1.2F).craftRemainder(Items.GLASS_BOTTLE).stacksTo(16).component(DataComponents.CONSUMABLE,
+                Consumables.defaultDrink().onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(effect, 200, 0))).build());
+    }
+
+    // Mứt trong Hũ thủy tinh: ăn xong trả lại hũ
+    private static Item.Properties jelly(Holder<MobEffect> effect) {
+        return food(3, 0.6F).craftRemainder(GLASS_JAR).stacksTo(16).component(DataComponents.CONSUMABLE,
+                Consumables.defaultFood().onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(effect, 400, 0))).build());
+    }
+
+    private static Item block(Block block) {
+        Item item = blockItem(block);
+        TAB.add(item);
         return item;
     }
 
-    public static Supplier<Item> registerWithoutTab(String name, Supplier<Item> supplier) {
-        return RegUtils.regItem(name, supplier);
+    private static Item hiddenBlock(Block block) {
+        return blockItem(block);
     }
 
-    public static Item.Properties basicItem() {
-        return (new Item.Properties());
+    private static Item blockItem(Block block) {
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, BuiltInRegistries.BLOCK.getKey(block));
+        return Registry.register(BuiltInRegistries.ITEM, key, new BlockItem(block, new Item.Properties().setId(key).useBlockDescriptionPrefix()));
     }
 
-    public static Item.Properties foodItem(int nutrition, float saturation) {
-        return (new Item.Properties().food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build()));
+    private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, ExpandedDelight.loc(name));
+        Item item = Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
+        TAB.add(item);
+        return item;
     }
 
-    public static Item.Properties drinkItem(int nutrition, float saturation, Holder<MobEffect> effect) {
-        return (new Item.Properties().craftRemainder(Items.GLASS_BOTTLE).stacksTo(16)
-                .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation)
-                .effect(new MobEffectInstance(effect, 200, 0), 1.0f).build()));
+    public static void init() {
     }
-
-    public static Item.Properties jellyItem(int nutrition, float saturation, Holder<MobEffect> effect) {
-        return (new Item.Properties().craftRemainder(GLASS_JAR.get()).stacksTo(16)
-                .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation)
-                        .effect(new MobEffectInstance(effect, 400, 0), 1.0f).build()));
-    }
-
-    public static Item.Properties pieSliceItem(int nutrition, float saturation) {
-        return (new Item.Properties()).food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).fast()
-                        .effect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 600, 0), 1.0f).build());
-    }
-
-    public static Item.Properties stewItem(int nutrition, float saturation) {
-        return (new Item.Properties()).craftRemainder(Items.BOWL).stacksTo(16)
-                .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation)
-                        .effect(new MobEffectInstance(ModEffects.COMFORT, 2400, 0), 1.0f).build());
-    }
-
-    public static Item.Properties saladItem(int nutrition, float saturation) {
-        return (new Item.Properties()).craftRemainder(Items.BOWL).stacksTo(16)
-                .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation)
-                .effect(new MobEffectInstance(MobEffects.REGENERATION, 100, 0), 1.0f).build());
-    }
-
-    public static Item.Properties mealItem(int nutrition, float saturation) {
-        return (new Item.Properties()).craftRemainder(Items.BOWL).stacksTo(16)
-                .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation)
-                        .effect(new MobEffectInstance(ModEffects.NOURISHMENT, 3600, 0), 1.0f).build());
-    }
-
 }

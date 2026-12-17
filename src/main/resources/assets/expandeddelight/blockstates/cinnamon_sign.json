@@ -1,7 +1,64 @@
 {
   "variants": {
-    "": {
-      "model": "expandeddelight:block/cinnamon_sign"
+    "rotation=0": {
+      "model": "expandeddelight:block/cinnamon_sign_rot_0"
+    },
+    "rotation=1": {
+      "model": "expandeddelight:block/cinnamon_sign_rot_1"
+    },
+    "rotation=10": {
+      "model": "expandeddelight:block/cinnamon_sign_rot_2",
+      "y": 180
+    },
+    "rotation=11": {
+      "model": "expandeddelight:block/cinnamon_sign_rot_3",
+      "y": 180
+    },
+    "rotation=12": {
+      "model": "expandeddelight:block/cinnamon_sign_rot_0",
+      "y": 270
+    },
+    "rotation=13": {
+      "model": "expandeddelight:block/cinnamon_sign_rot_1",
+      "y": 270
+    },
+    "rotation=14": {
+      "model": "expandeddelight:block/cinnamon_sign_rot_2",
+      "y": 270
+    },
+    "rotation=15": {
+      "model": "expandeddelight:block/cinnamon_sign_rot_3",
+      "y": 270
+    },
+    "rotation=2": {
+      "model": "expandeddelight:block/cinnamon_sign_rot_2"
+    },
+    "rotation=3": {
+      "model": "expandeddelight:block/cinnamon_sign_rot_3"
+    },
+    "rotation=4": {
+      "model": "expandeddelight:block/cinnamon_sign_rot_0",
+      "y": 90
+    },
+    "rotation=5": {
+      "model": "expandeddelight:block/cinnamon_sign_rot_1",
+      "y": 90
+    },
+    "rotation=6": {
+      "model": "expandeddelight:block/cinnamon_sign_rot_2",
+      "y": 90
+    },
+    "rotation=7": {
+      "model": "expandeddelight:block/cinnamon_sign_rot_3",
+      "y": 90
+    },
+    "rotation=8": {
+      "model": "expandeddelight:block/cinnamon_sign_rot_0",
+      "y": 180
+    },
+    "rotation=9": {
+      "model": "expandeddelight:block/cinnamon_sign_rot_1",
+      "y": 180
     }
   }
 }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cheese_sandwich"
+        "recipes": "expandeddelight:cheese_sandwich"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

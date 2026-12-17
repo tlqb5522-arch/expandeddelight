@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:juicing/melon_juice"
+        "recipes": "expandeddelight:juicing/melon_juice"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

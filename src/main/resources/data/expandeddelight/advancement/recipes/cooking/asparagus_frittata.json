@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cooking/asparagus_frittata"
+        "recipes": "expandeddelight:cooking/asparagus_frittata"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

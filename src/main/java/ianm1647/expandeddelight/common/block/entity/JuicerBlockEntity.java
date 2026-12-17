@@ -1,33 +1,32 @@
 package ianm1647.expandeddelight.common.block.entity;
 
 import com.google.common.collect.Lists;
-import ianm1647.expandeddelight.common.block.JuicerBlock;
-import ianm1647.expandeddelight.common.block.entity.container.JuicerMenu;
-import ianm1647.expandeddelight.common.block.entity.inventory.JuicerItemHandler;
-import ianm1647.expandeddelight.common.crafting.JuicerRecipe;
-import ianm1647.expandeddelight.common.registry.EDBlockEntityTypes;
-import ianm1647.expandeddelight.common.registry.EDDataComponents;
-import ianm1647.expandeddelight.common.registry.EDItems;
-import ianm1647.expandeddelight.common.registry.EDRecipeTypes;
+import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.ints.IntImmutableList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
-import net.minecraft.core.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Component.Serializer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.Containers;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Inventory;
@@ -38,482 +37,548 @@ import net.minecraft.world.inventory.RecipeCraftingHolder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import ianm1647.expandeddelight.common.block.JuicerBlock;
 import vectorwing.farmersdelight.common.block.entity.SyncedBlockEntity;
+import ianm1647.expandeddelight.common.menu.JuicerMenu;
+import ianm1647.expandeddelight.common.block.entity.JuicerItemHandler;
+import ianm1647.expandeddelight.common.crafting.JuicerRecipe;
+import ianm1647.expandeddelight.common.registry.EDBlockEntityTypes;
+import ianm1647.expandeddelight.common.registry.EDItems;
+import ianm1647.expandeddelight.common.registry.EDRecipes;
+import vectorwing.farmersdelight.refabricated.inventory.RecipeWrapper;
 import vectorwing.farmersdelight.common.item.component.ItemStackWrapper;
 import vectorwing.farmersdelight.common.registry.ModDataComponents;
 import vectorwing.farmersdelight.common.utility.ItemUtils;
-import vectorwing.farmersdelight.refabricated.inventory.ItemHandler;
 import vectorwing.farmersdelight.refabricated.inventory.ItemStackHandler;
-import vectorwing.farmersdelight.refabricated.inventory.RecipeWrapper;
 
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.IntStream;
 
-public class JuicerBlockEntity extends SyncedBlockEntity implements ExtendedScreenHandlerFactory<BlockPos>, Nameable, RecipeCraftingHolder {
-   public static final int MEAL_DISPLAY_SLOT = 2;
-   public static final int CONTAINER_SLOT = 3;
-   public static final int OUTPUT_SLOT = 4;
-   public static final int INVENTORY_SIZE = 5;
-   public static final Map<Item, Item> INGREDIENT_REMAINDER_OVERRIDES;
-   private final ItemStackHandler inventory = this.createHandler();
-   private final ItemHandler inputHandler;
-   private final ItemHandler outputHandler;
-   public int juiceTime;
-   private int juiceTimeTotal;
-   private ItemStack containerStack;
-   private Component customName;
-   protected final ContainerData juicerData;
-   private final Object2IntOpenHashMap<ResourceLocation> usedRecipeTracker;
-   private final RecipeManager.CachedCheck<RecipeWrapper, JuicerRecipe> quickCheck;
-
-   public JuicerBlockEntity(BlockPos pos, BlockState state) {
-      super(EDBlockEntityTypes.JUICER.get(), pos, state);
-      this.inputHandler = new JuicerItemHandler(this.inventory, Direction.UP);
-      this.outputHandler = new JuicerItemHandler(this.inventory, Direction.DOWN);
-      this.containerStack = ItemStack.EMPTY;
-      this.juicerData = this.createIntArray();
-      this.usedRecipeTracker = new Object2IntOpenHashMap();
-      this.quickCheck = RecipeManager.createCheck((RecipeType) EDRecipeTypes.JUICING.get());
-   }
-
-   public static void init() {
-      ItemStorage.SIDED.registerForBlockEntity(JuicerBlockEntity::getStorage, EDBlockEntityTypes.JUICER.get());
-   }
-
-   public static ItemStack getDrinkFromItem(ItemStack juicerStack) {
-      return !juicerStack.is(EDItems.JUICER.get()) ? ItemStack.EMPTY : juicerStack.getOrDefault(EDDataComponents.DRINK.get(), ItemStackWrapper.EMPTY).getStack();
-   }
-
-   public static void takeServingFromItem(ItemStack juicerStack) {
-      if (juicerStack.is(EDItems.JUICER.get())) {
-         ItemStack drinkStack = juicerStack.getOrDefault(EDDataComponents.DRINK.get(), ItemStackWrapper.EMPTY).getStack();
-         drinkStack.shrink(1);
-         juicerStack.set(EDDataComponents.DRINK.get(), new ItemStackWrapper(drinkStack));
-      }
-   }
-
-   public static ItemStack getContainerFromItem(ItemStack juicerStack) {
-      return !juicerStack.is(EDItems.JUICER.get()) ? ItemStack.EMPTY : (juicerStack.getOrDefault(ModDataComponents.CONTAINER.get(), ItemStackWrapper.EMPTY)).getStack();
-   }
-
-   public void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-      super.loadAdditional(compound, registries);
-      this.inventory.deserializeNBT(registries, compound.getCompound("Inventory"));
-      this.juiceTime = compound.getInt("JuiceTime");
-      this.juiceTimeTotal = compound.getInt("JuiceTimeTotal");
-      this.containerStack = ItemStack.parseOptional(registries, compound.getCompound("Container"));
-      if (compound.contains("CustomName", 8)) {
-         this.customName = Serializer.fromJson(compound.getString("CustomName"), registries);
-      }
-
-      CompoundTag compoundRecipes = compound.getCompound("RecipesUsed");
-      Iterator var4 = compoundRecipes.getAllKeys().iterator();
-
-      while(var4.hasNext()) {
-         String key = (String)var4.next();
-         this.usedRecipeTracker.put(ResourceLocation.parse(key), compoundRecipes.getInt(key));
-      }
-
-   }
-
-   public void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-      super.saveAdditional(compound, registries);
-      compound.putInt("JuiceTime", this.juiceTime);
-      compound.putInt("JuiceTimeTotal", this.juiceTime);
-      compound.put("Container", this.containerStack.saveOptional(registries));
-      if (this.customName != null) {
-         compound.putString("CustomName", Serializer.toJson(this.customName, registries));
-      }
-
-      compound.put("Inventory", this.inventory.serializeNBT(registries));
-      CompoundTag compoundRecipes = new CompoundTag();
-      this.usedRecipeTracker.forEach((recipeId, craftedAmount) -> {
-         compoundRecipes.putInt(recipeId.toString(), craftedAmount);
-      });
-      compound.put("RecipesUsed", compoundRecipes);
-   }
-
-   private CompoundTag writeItems(CompoundTag compound, HolderLookup.Provider registries) {
-      super.saveAdditional(compound, registries);
-      compound.put("Container", this.containerStack.saveOptional(registries));
-      compound.put("Inventory", this.inventory.serializeNBT(registries));
-      return compound;
-   }
-
-   public CompoundTag writeDrink(CompoundTag compound, HolderLookup.Provider registries) {
-      if (this.getDrink().isEmpty()) {
-         return compound;
-      } else {
-         ItemStackHandler drops = new ItemStackHandler(5);
-
-         for(int i = 0; i < 5; ++i) {
-            drops.setStackInSlot(i, i == 2 ? this.inventory.getStackInSlot(i) : ItemStack.EMPTY);
-         }
-
-         if (this.customName != null) {
-            compound.putString("CustomName", Serializer.toJson(this.customName, registries));
-         }
-
-         compound.put("Container", this.containerStack.save(registries));
-         compound.put("Inventory", drops.serializeNBT(registries));
-         return compound;
-      }
-   }
-
-   public ItemStack getAsItem() {
-      ItemStack stack = new ItemStack(EDItems.JUICER.get());
-      stack.applyComponents(this.collectComponents());
-      return stack;
-   }
-
-   public static void juicingTick(Level level, BlockPos pos, BlockState state, JuicerBlockEntity juicer) {
-      boolean didInventoryChange = false;
-      if (juicer.hasInput()) {
-         Optional<RecipeHolder<JuicerRecipe>> recipe = juicer.getMatchingRecipe(new RecipeWrapper(juicer.inventory));
-         if (recipe.isPresent() && juicer.canJuice((recipe.get()).value())) {
-            didInventoryChange = juicer.processJuicing(recipe.get(), juicer);
-         } else {
-            juicer.juiceTime = Mth.clamp(juicer.juiceTime - 2, 0, juicer.juiceTimeTotal);
-         }
-      } else if (juicer.juiceTime > 0) {
-         juicer.juiceTime = Mth.clamp(juicer.juiceTime - 2, 0, juicer.juiceTimeTotal);
-      }
-
-      ItemStack drinkStack = juicer.getDrink();
-      if (!drinkStack.isEmpty()) {
-         if (!juicer.doesDrinkHaveContainer(drinkStack)) {
-            juicer.moveDrinkToOutput();
-            didInventoryChange = true;
-         } else if (!juicer.inventory.getStackInSlot(3).isEmpty()) {
-            juicer.useStoredContainersOnDrink();
-            didInventoryChange = true;
-         }
-      }
-
-      if (didInventoryChange) {
-         juicer.inventoryChanged();
-      }
-
-   }
-
-   public static void animationTick(Level level, BlockPos pos, BlockState state, JuicerBlockEntity cookingPot) {
-   }
-
-   private Optional<RecipeHolder<JuicerRecipe>> getMatchingRecipe(RecipeWrapper inventoryWrapper) {
-      if (this.level == null) {
-         return Optional.empty();
-      } else {
-         return this.hasInput() ? this.quickCheck.getRecipeFor(inventoryWrapper, this.level) : Optional.empty();
-      }
-   }
-
-   public ItemStack getContainer() {
-      ItemStack mealStack = this.getDrink();
-      return !mealStack.isEmpty() && !this.containerStack.isEmpty() ? this.containerStack : mealStack.getRecipeRemainder();
-   }
-
-   private boolean hasInput() {
-      for(int i = 0; i < 2; ++i) {
-         if (!this.inventory.getStackInSlot(i).isEmpty()) {
-            return true;
-         }
-      }
-
-      return false;
-   }
-
-   protected boolean canJuice(JuicerRecipe recipe) {
-      if (this.hasInput()) {
-         ItemStack resultStack = recipe.assemble(new RecipeWrapper(this.inventory), this.level.registryAccess());
-         if (resultStack.isEmpty()) {
-            return false;
-         } else {
-            ItemStack storedMealStack = this.inventory.getStackInSlot(2);
-            if (storedMealStack.isEmpty()) {
-               return true;
-            } else if (!ItemStack.isSameItem(storedMealStack, resultStack)) {
-               return false;
-            } else if (storedMealStack.getCount() + resultStack.getCount() <= Math.max(64, storedMealStack.getMaxStackSize())) {
-               return true;
-            } else {
-               return storedMealStack.getCount() + resultStack.getCount() <= resultStack.getMaxStackSize();
-            }
-         }
-      } else {
-         return false;
-      }
-   }
-
-   private boolean processJuicing(RecipeHolder<JuicerRecipe> recipe, JuicerBlockEntity juicer) {
-      if (this.level == null) {
-         return false;
-      } else {
-         this.juiceTime++;
-         this.juiceTimeTotal = (recipe.value()).getJuiceTime();
-         if (this.juiceTime < this.juiceTimeTotal) {
-            return false;
-         } else {
-            this.juiceTime = 0;
-            this.containerStack = (recipe.value()).getOutputContainer();
-            ItemStack resultStack = (recipe.value()).assemble(new RecipeWrapper(this.inventory), this.level.registryAccess());
-            ItemStack storedDrinkStack = this.inventory.getStackInSlot(2);
-            if (storedDrinkStack.isEmpty()) {
-               this.inventory.setStackInSlot(2, resultStack.copy());
-            } else if (ItemStack.isSameItem(storedDrinkStack, resultStack)) {
-               storedDrinkStack.grow(resultStack.getCount());
-            }
-
-            juicer.setRecipeUsed(recipe);
-
-            for(int i = 0; i < 2; ++i) {
-               ItemStack slotStack = this.inventory.getStackInSlot(i);
-               if (!slotStack.getRecipeRemainder().isEmpty()) {
-                  this.ejectIngredientRemainder(slotStack.getRecipeRemainder());
-               } else if (INGREDIENT_REMAINDER_OVERRIDES.containsKey(slotStack.getItem())) {
-                  this.ejectIngredientRemainder(INGREDIENT_REMAINDER_OVERRIDES.get(slotStack.getItem()).getDefaultInstance());
-               }
-               if (!slotStack.isEmpty()) {
-                  slotStack.shrink(1);
-               }
-            }
-            return true;
-         }
-      }
-   }
-
-   protected void ejectIngredientRemainder(ItemStack remainderStack) {
-      Direction direction = this.getBlockState().getValue(JuicerBlock.FACING).getCounterClockWise();
-      double x = (double)this.worldPosition.getX() + 0.5 + (double)direction.getStepX() * 0.25;
-      double y = (double)this.worldPosition.getY() + 0.7;
-      double z = (double)this.worldPosition.getZ() + 0.5 + (double)direction.getStepZ() * 0.25;
-      ItemUtils.spawnItemEntity(this.level, remainderStack, x, y, z, (double)((float)direction.getStepX() * 0.08F), 0.25, (double)((float)direction.getStepZ() * 0.08F));
-   }
-
-   public void setRecipeUsed(@Nullable RecipeHolder<?> recipe) {
-      if (recipe != null) {
-         ResourceLocation recipeID = recipe.id();
-         this.usedRecipeTracker.addTo(recipeID, 1);
-      }
-
-   }
-
-   @Nullable
-   public RecipeHolder<?> getRecipeUsed() {
-      return null;
-   }
-
-   public void awardUsedRecipes(Player player, List<ItemStack> items) {
-      List<RecipeHolder<?>> usedRecipes = this.getUsedRecipesAndPopExperience(player.level(), player.position());
-      player.awardRecipes(usedRecipes);
-      this.usedRecipeTracker.clear();
-   }
-
-   public List<RecipeHolder<?>> getUsedRecipesAndPopExperience(Level level, Vec3 pos) {
-      List<RecipeHolder<?>> list = Lists.newArrayList();
-      ObjectIterator var4 = this.usedRecipeTracker.object2IntEntrySet().iterator();
-
-      while(var4.hasNext()) {
-         Object2IntMap.Entry<ResourceLocation> entry = (Object2IntMap.Entry)var4.next();
-         level.getRecipeManager().byKey(entry.getKey()).ifPresent((recipe) -> {
-            list.add(recipe);
-            splitAndSpawnExperience((ServerLevel)level, pos, entry.getIntValue(), ((JuicerRecipe)recipe.value()).getExperience());
-         });
-      }
-
-      return list;
-   }
-
-   private static void splitAndSpawnExperience(ServerLevel level, Vec3 pos, int craftedAmount, float experience) {
-      int expTotal = Mth.floor((float)craftedAmount * experience);
-      float expFraction = Mth.frac((float)craftedAmount * experience);
-      if (expFraction != 0.0F && Math.random() < (double)expFraction) {
-         ++expTotal;
-      }
-
-      ExperienceOrb.award(level, pos, expTotal);
-   }
-
-   public ItemStackHandler getInventory() {
-      return this.inventory;
-   }
-
-   public ItemStack getDrink() {
-      return this.inventory.getStackInSlot(2);
-   }
-
-   public NonNullList<ItemStack> getDroppableInventory() {
-      NonNullList<ItemStack> drops = NonNullList.create();
-
-      for(int i = 0; i < 5; ++i) {
-         if (i != 2) {
-            drops.add(this.inventory.getStackInSlot(i));
-         }
-      }
-
-      return drops;
-   }
-
-   private void moveDrinkToOutput() {
-      ItemStack drinkStack = this.inventory.getStackInSlot(2);
-      ItemStack outputStack = this.inventory.getStackInSlot(4);
-      int drinkCount = Math.min(drinkStack.getCount(), drinkStack.getMaxStackSize() - outputStack.getCount());
-      if (outputStack.isEmpty()) {
-         this.inventory.setStackInSlot(4, drinkStack.split(drinkCount));
-      } else if (outputStack.getItem() == drinkStack.getItem()) {
-         drinkStack.shrink(drinkCount);
-         outputStack.grow(drinkCount);
-      }
-
-   }
-
-   private void useStoredContainersOnDrink() {
-      ItemStack drinkStack = this.inventory.getStackInSlot(2);
-      ItemStack containerInputStack = this.inventory.getStackInSlot(3);
-      ItemStack outputStack = this.inventory.getStackInSlot(4);
-      if (this.isContainerValid(containerInputStack) && outputStack.getCount() < outputStack.getMaxStackSize()) {
-         int smallerStackCount = Math.min(drinkStack.getCount(), containerInputStack.getCount());
-         int drinkCount = Math.min(smallerStackCount, drinkStack.getMaxStackSize() - outputStack.getCount());
-         if (outputStack.isEmpty()) {
-            containerInputStack.shrink(drinkCount);
-            this.inventory.setStackInSlot(4, drinkStack.split(drinkCount));
-         } else if (outputStack.getItem() == drinkStack.getItem()) {
-            drinkStack.shrink(drinkCount);
-            containerInputStack.shrink(drinkCount);
-            outputStack.grow(drinkCount);
-         }
-      }
-
-   }
-
-   public ItemStack useHeldItemOnDrink(ItemStack container) {
-      if (this.isContainerValid(container) && !this.getDrink().isEmpty()) {
-         container.shrink(1);
-         return this.getDrink().split(1);
-      } else {
-         return ItemStack.EMPTY;
-      }
-   }
-
-   private boolean doesDrinkHaveContainer(ItemStack stack) {
-      return !this.containerStack.isEmpty() || !stack.getRecipeRemainder().isEmpty();
-   }
-
-   public boolean isContainerValid(ItemStack containerItem) {
-      if (containerItem.isEmpty()) {
-         return false;
-      } else {
-         return !this.containerStack.isEmpty() ? ItemStack.isSameItem(this.containerStack, containerItem) : ItemStack.isSameItem(this.getDrink(), containerItem);
-      }
-   }
-
-   public Component getName() {
-      return this.customName != null ? this.customName : Component.translatable("expandeddelight.container.juicer", new Object[0]);
-   }
-
-   public Component getDisplayName() {
-      return this.getName();
-   }
-
-   @Nullable
-   public Component getCustomName() {
-      return this.customName;
-   }
-
-   public AbstractContainerMenu createMenu(int id, Inventory player, Player entity) {
-      return new JuicerMenu(id, player, this, this.juicerData);
-   }
-
-   public @NotNull Storage<ItemVariant> getStorage(@Nullable Direction side) {
-      return side != null && !side.equals(Direction.UP) ? this.outputHandler : this.inputHandler;
-   }
-
-   public void setRemoved() {
-      super.setRemoved();
-   }
-
-   public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-      return this.writeItems(new CompoundTag(), registries);
-   }
-
-   protected void applyImplicitComponents(DataComponentInput componentInput) {
-      super.applyImplicitComponents(componentInput);
-      this.customName = componentInput.get(DataComponents.CUSTOM_NAME);
-      this.getInventory().setStackInSlot(2, componentInput.getOrDefault(EDDataComponents.DRINK.get(), ItemStackWrapper.EMPTY).getStack());
-      this.containerStack = componentInput.getOrDefault(ModDataComponents.CONTAINER.get(), ItemStackWrapper.EMPTY).getStack();
-   }
-
-   protected void collectImplicitComponents(DataComponentMap.Builder components) {
-      super.collectImplicitComponents(components);
-      components.set(DataComponents.CUSTOM_NAME, this.customName);
-      components.set(EDDataComponents.DRINK.get(), new ItemStackWrapper(this.getDrink()));
-      components.set(ModDataComponents.CONTAINER.get(), new ItemStackWrapper(this.getContainer()));
-   }
-
-   public void removeComponentsFromTag(CompoundTag tag) {
-      tag.remove("CustomName");
-      tag.remove("drink");
-      tag.remove("container");
-   }
-
-   private ItemStackHandler createHandler() {
-      return new ItemStackHandler(5) {
-         protected int getStackLimit(int slot, ItemStack stack) {
-            return slot == 2 ? Math.max(64, stack.getMaxStackSize()) : super.getStackLimit(slot, stack);
-         }
-
-         protected void onContentsChanged(int slot) {
-            JuicerBlockEntity.this.inventoryChanged();
-         }
-
-         public IntList getInputSlotIndexes() {
-            return IntImmutableList.of(IntStream.range(0, 1).toArray());
-         }
-      };
-   }
-
-   private ContainerData createIntArray() {
-      return new ContainerData() {
-         public int get(int index) {
-            int var10000;
-            switch (index) {
-               case 0 -> var10000 = JuicerBlockEntity.this.juiceTime;
-               case 1 -> var10000 = JuicerBlockEntity.this.juiceTimeTotal;
-               default -> var10000 = 0;
-            }
-
-            return var10000;
-         }
-
-         public void set(int index, int value) {
-            switch (index) {
-               case 0 -> JuicerBlockEntity.this.juiceTime = value;
-               case 1 -> JuicerBlockEntity.this.juiceTimeTotal = value;
-            }
-
-         }
-
-         public int getCount() {
-            return 2;
-         }
-      };
-   }
-
-   public BlockPos getScreenOpeningData(ServerPlayer player) {
-      return this.getBlockPos();
-   }
-
-   static {
-      INGREDIENT_REMAINDER_OVERRIDES = Map.ofEntries(Map.entry(Items.POTION, Items.GLASS_BOTTLE), Map.entry(Items.SPLASH_POTION, Items.GLASS_BOTTLE), Map.entry(Items.LINGERING_POTION, Items.GLASS_BOTTLE), Map.entry(Items.EXPERIENCE_BOTTLE, Items.GLASS_BOTTLE));
-   }
+import static java.util.Map.entry;
+
+public class JuicerBlockEntity extends SyncedBlockEntity implements ExtendedMenuProvider<BlockPos>, Nameable, RecipeCraftingHolder
+{
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Codec<Map<ResourceKey<Recipe<?>>, Integer>> RECIPES_USED_CODEC = Codec.unboundedMap(Recipe.KEY_CODEC, Codec.INT);
+
+	// Máy ép: 2 ô nguyên liệu, ô hiện đồ uống, ô chai rỗng, ô thành phẩm
+	public static final int MEAL_DISPLAY_SLOT = 2;
+	public static final int CONTAINER_SLOT = 3;
+	public static final int OUTPUT_SLOT = 4;
+	public static final int INVENTORY_SIZE = OUTPUT_SLOT + 1;
+
+	public static final Map<Item, Item> INGREDIENT_REMAINDER_OVERRIDES = Map.ofEntries(
+			entry(Items.POWDER_SNOW_BUCKET, Items.BUCKET),
+			entry(Items.AXOLOTL_BUCKET, Items.BUCKET),
+			entry(Items.COD_BUCKET, Items.BUCKET),
+			entry(Items.PUFFERFISH_BUCKET, Items.BUCKET),
+			entry(Items.SALMON_BUCKET, Items.BUCKET),
+			entry(Items.TROPICAL_FISH_BUCKET, Items.BUCKET),
+			entry(Items.SUSPICIOUS_STEW, Items.BOWL),
+			entry(Items.MUSHROOM_STEW, Items.BOWL),
+			entry(Items.RABBIT_STEW, Items.BOWL),
+			entry(Items.BEETROOT_SOUP, Items.BOWL),
+			entry(Items.POTION, Items.GLASS_BOTTLE),
+			entry(Items.SPLASH_POTION, Items.GLASS_BOTTLE),
+			entry(Items.LINGERING_POTION, Items.GLASS_BOTTLE),
+			entry(Items.EXPERIENCE_BOTTLE, Items.GLASS_BOTTLE)
+	);
+
+	private final ItemStackHandler inventory;
+	private final JuicerItemHandler inputHandler;
+	private final JuicerItemHandler outputHandler;
+
+	private int cookTime;
+	private int cookTimeTotal;
+	private ItemStack mealContainerStack;
+	private Component customName;
+
+	protected final ContainerData cookingPotData;
+    private final Object2IntOpenHashMap<ResourceKey<Recipe<?>>> usedRecipeTracker;
+
+    private final RecipeManager.CachedCheck<RecipeWrapper, JuicerRecipe> quickCheck;
+
+	public JuicerBlockEntity(BlockPos pos, BlockState state) {
+		super(EDBlockEntityTypes.JUICER, pos, state);
+		this.inventory = createHandler();
+		this.inputHandler = new JuicerItemHandler(inventory, Direction.UP);
+		this.outputHandler = new JuicerItemHandler(inventory, Direction.DOWN);
+		this.mealContainerStack = ItemStack.EMPTY;
+		this.cookingPotData = createIntArray();
+		this.usedRecipeTracker = new Object2IntOpenHashMap<>();
+		this.quickCheck = RecipeManager.createCheck(EDRecipes.JUICING_TYPE);
+	}
+
+	public static void init() {
+		ItemStorage.SIDED.registerForBlockEntity(JuicerBlockEntity::getStorage, EDBlockEntityTypes.JUICER);
+	}
+
+	/*
+	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+		event.registerBlockEntity(
+				Capabilities.ItemHandler.BLOCK,
+				EDBlockEntityTypes.JUICER,
+				(be, context) -> {
+					if (context == Direction.UP) {
+						return be.inputHandler;
+					}
+					return be.outputHandler;
+				}
+		);
+	}
+	 */
+
+	public static ItemStack getMealFromItem(ItemStack cookingPotStack) {
+		if (!cookingPotStack.is(EDItems.JUICER)) {
+			return ItemStack.EMPTY;
+		}
+
+		return cookingPotStack.getOrDefault(ModDataComponents.MEAL.get(), ItemStackWrapper.EMPTY).getStack();
+	}
+
+	public static void takeServingFromItem(ItemStack cookingPotStack) {
+		if (!cookingPotStack.is(EDItems.JUICER)) {
+			return;
+		}
+
+		ItemStack mealStack = cookingPotStack.getOrDefault(ModDataComponents.MEAL.get(), ItemStackWrapper.EMPTY).getStack();
+		mealStack.shrink(1);
+		cookingPotStack.set(ModDataComponents.MEAL.get(), new ItemStackWrapper(mealStack));
+	}
+
+	public static ItemStack getContainerFromItem(ItemStack cookingPotStack) {
+		if (!cookingPotStack.is(EDItems.JUICER)) {
+			return ItemStack.EMPTY;
+		}
+		return cookingPotStack.getOrDefault(ModDataComponents.CONTAINER.get(), ItemStackWrapper.EMPTY).getStack();
+	}
+
+	@Override
+	public void loadAdditional(ValueInput input) {
+		super.loadAdditional(input);
+		inventory.deserialize(input.childOrEmpty("Inventory"));
+		cookTime = input.getIntOr("CookTime", 0);
+		cookTimeTotal = input.getIntOr("CookTimeTotal", 0);
+		mealContainerStack = input.read("Container", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+		customName = input.read("CustomName", ComponentSerialization.CODEC).orElse(null);
+        usedRecipeTracker.clear();
+        usedRecipeTracker.putAll(input.read("RecipesUsed", RECIPES_USED_CODEC).orElse(Collections.emptyMap()));
+	}
+
+	@Override
+	public void saveAdditional(ValueOutput output) {
+		super.saveAdditional(output);
+		output.putInt("CookTime", cookTime);
+		output.putInt("CookTimeTotal", cookTimeTotal);
+		output.storeNullable("Container", ItemStack.CODEC, mealContainerStack.isEmpty() ? null : mealContainerStack);
+		if (customName != null) {
+			output.storeNullable("CustomName", ComponentSerialization.CODEC, customName);
+		}
+		inventory.serialize(output.child("Inventory"));
+		output.store("RecipesUsed", RECIPES_USED_CODEC, usedRecipeTracker);
+	}
+
+    private void writeItems(ValueOutput output) {
+        super.saveAdditional(output);
+        output.storeNullable("Container", ItemStack.CODEC, mealContainerStack.isEmpty() ? null : mealContainerStack);
+        inventory.serialize(output.child("Inventory"));
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (level instanceof ServerLevel serverLevel) {
+            Containers.dropContents(level, pos, getDroppableInventory());
+            this.getUsedRecipesAndPopExperience(serverLevel, Vec3.atCenterOf(pos));
+            level.updateNeighbourForOutputSignal(pos, state.getBlock());
+        }
+        super.preRemoveSideEffects(pos, state);
+    }
+
+
+    public void writeMeal(ValueOutput output) {
+        if (getMeal().isEmpty()) return;
+
+        ItemStackHandler drops = new ItemStackHandler(INVENTORY_SIZE);
+        for (int i = 0; i < INVENTORY_SIZE; ++i) {
+            drops.setStackInSlot(i, i == MEAL_DISPLAY_SLOT ? inventory.getStackInSlot(i) : ItemStack.EMPTY);
+        }
+        if (customName != null) {
+            output.storeNullable("CustomName", ComponentSerialization.CODEC, customName);
+        }
+        output.storeNullable("Container", ItemStack.OPTIONAL_CODEC, mealContainerStack.isEmpty() ? null : mealContainerStack);
+        drops.serialize(output.child("Inventory"));
+    }
+
+	public ItemStack getAsItem() {
+		ItemStack stack = new ItemStack(EDItems.JUICER);
+		stack.applyComponents(collectComponents());
+		return stack;
+	}
+
+	public static void cookingTick(ServerLevel level, BlockPos pos, BlockState state, JuicerBlockEntity cookingPot) {
+		boolean didInventoryChange = false;
+
+		if (cookingPot.hasInput()) {
+			Optional<RecipeHolder<JuicerRecipe>> recipe = cookingPot.getMatchingRecipe(new RecipeWrapper(cookingPot.inventory), level);
+			if (recipe.isPresent() && cookingPot.canCook(recipe.get().value())) {
+				didInventoryChange = cookingPot.processCooking(recipe.get(), cookingPot);
+			} else {
+				cookingPot.cookTime = Mth.clamp(cookingPot.cookTime - 2, 0, cookingPot.cookTimeTotal);
+			}
+		} else if (cookingPot.cookTime > 0) {
+			cookingPot.cookTime = Mth.clamp(cookingPot.cookTime - 2, 0, cookingPot.cookTimeTotal);
+		}
+
+		ItemStack mealStack = cookingPot.getMeal();
+		if (!mealStack.isEmpty()) {
+			if (!cookingPot.doesMealHaveContainer(mealStack)) {
+				cookingPot.moveMealToOutput();
+				didInventoryChange = true;
+			} else if (!cookingPot.inventory.getStackInSlot(CONTAINER_SLOT).isEmpty()) {
+				cookingPot.useStoredContainersOnMeal();
+				didInventoryChange = true;
+			}
+		}
+
+		if (didInventoryChange) {
+			cookingPot.inventoryChanged();
+		}
+	}
+
+
+	private Optional<RecipeHolder<JuicerRecipe>> getMatchingRecipe(RecipeWrapper inventoryWrapper, ServerLevel level) {
+		if (level == null) return Optional.empty();
+		return hasInput() ? quickCheck.getRecipeFor(inventoryWrapper, level) : Optional.empty();
+	}
+
+	public ItemStack getContainer() {
+		ItemStack mealStack = getMeal();
+		if (!mealStack.isEmpty() && !mealContainerStack.isEmpty()) {
+			return mealContainerStack;
+		} else if (mealStack.getCraftingRemainder() != null) {
+			return mealStack.getCraftingRemainder().create();
+		}
+        return ItemStack.EMPTY;
+	}
+
+	private boolean hasInput() {
+		for (int i = 0; i < MEAL_DISPLAY_SLOT; ++i) {
+			if (!inventory.getStackInSlot(i).isEmpty()) return true;
+		}
+		return false;
+	}
+
+	protected boolean canCook(JuicerRecipe recipe) {
+		if (hasInput()) {
+			ItemStack resultStack = recipe.assemble(new RecipeWrapper(this.inventory));
+			if (resultStack.isEmpty()) {
+				return false;
+			} else {
+				ItemStack storedMealStack = inventory.getStackInSlot(MEAL_DISPLAY_SLOT);
+				if (storedMealStack.isEmpty()) {
+					return true;
+				} else if (!ItemStack.isSameItemSameComponents(storedMealStack, resultStack)) {
+					return false;
+				} else if (storedMealStack.getCount() + resultStack.getCount() <= Math.max(64, storedMealStack.getMaxStackSize())) {
+					return true;
+				} else {
+					return storedMealStack.getCount() + resultStack.getCount() <= resultStack.getMaxStackSize();
+				}
+			}
+		} else {
+			return false;
+		}
+	}
+
+	private boolean processCooking(RecipeHolder<JuicerRecipe> recipe, JuicerBlockEntity cookingPot) {
+		++cookTime;
+		cookTimeTotal = recipe.value().getCookTime();
+		if (cookTime < cookTimeTotal) {
+			return false;
+		}
+
+		cookTime = 0;
+        if (recipe.value().container() != null) {
+            mealContainerStack = recipe.value().container().create();
+        } else {
+			mealContainerStack = ItemStack.EMPTY;
+		}
+		ItemStack resultStack = recipe.value().assemble(new RecipeWrapper(this.inventory));
+		ItemStack storedMealStack = inventory.getStackInSlot(MEAL_DISPLAY_SLOT);
+		if (storedMealStack.isEmpty()) {
+			inventory.setStackInSlot(MEAL_DISPLAY_SLOT, resultStack.copy());
+		} else if (ItemStack.isSameItemSameComponents(storedMealStack, resultStack)) {
+			storedMealStack.grow(resultStack.getCount());
+		}
+		cookingPot.setRecipeUsed(recipe);
+
+		for (int i = 0; i < MEAL_DISPLAY_SLOT; ++i) {
+			ItemStack slotStack = inventory.getStackInSlot(i);
+			if (slotStack.getCraftingRemainder() != null) {
+				ejectIngredientRemainder(slotStack.getCraftingRemainder().create());
+			} else if (INGREDIENT_REMAINDER_OVERRIDES.containsKey(slotStack.getItem())) {
+				ejectIngredientRemainder(INGREDIENT_REMAINDER_OVERRIDES.get(slotStack.getItem()).getDefaultInstance());
+			}
+			if (!slotStack.isEmpty()) {
+				slotStack.shrink(1);
+			}
+		}
+		return true;
+	}
+
+	protected void ejectIngredientRemainder(ItemStack remainderStack) {
+		Direction direction = getBlockState().getValue(JuicerBlock.FACING).getCounterClockWise();
+		double x = worldPosition.getX() + 0.5 + (direction.getStepX() * 0.25);
+		double y = worldPosition.getY() + 0.7;
+		double z = worldPosition.getZ() + 0.5 + (direction.getStepZ() * 0.25);
+		ItemUtils.spawnItemEntity(level, remainderStack, x, y, z,
+				direction.getStepX() * 0.08F, 0.25F, direction.getStepZ() * 0.08F);
+	}
+
+	@Override
+	public void setRecipeUsed(@Nullable RecipeHolder<?> recipe) {
+		if (recipe != null) {
+            ResourceKey<Recipe<?>> recipeID = recipe.id();
+			usedRecipeTracker.addTo(recipeID, 1);
+		}
+	}
+
+	@Nullable
+	@Override
+	public RecipeHolder<?> getRecipeUsed() {
+		return null;
+	}
+
+	@Override
+	public void awardUsedRecipes(Player player, List<ItemStack> items) {
+        if (player.level() instanceof ServerLevel serverLevel) {
+            List<RecipeHolder<?>> usedRecipes = getUsedRecipesAndPopExperience(serverLevel, player.position());
+            player.awardRecipes(usedRecipes);
+            usedRecipeTracker.clear();
+        }
+	}
+
+	public List<RecipeHolder<?>> getUsedRecipesAndPopExperience(ServerLevel level, Vec3 pos) {
+		List<RecipeHolder<?>> list = Lists.newArrayList();
+
+		for (Object2IntMap.Entry<ResourceKey<Recipe<?>>> entry : usedRecipeTracker.object2IntEntrySet()) {
+			level.recipeAccess().byKey(entry.getKey()).ifPresent((recipe) -> {
+				list.add(recipe);
+				splitAndSpawnExperience(level, pos, entry.getIntValue(), ((JuicerRecipe) recipe.value()).getExperience());
+			});
+		}
+
+		return list;
+	}
+
+	private static void splitAndSpawnExperience(ServerLevel level, Vec3 pos, int craftedAmount, float experience) {
+		int expTotal = Mth.floor((float) craftedAmount * experience);
+		float expFraction = Mth.frac((float) craftedAmount * experience);
+		if (expFraction != 0.0F && Math.random() < (double) expFraction) {
+			++expTotal;
+		}
+
+		ExperienceOrb.award(level, pos, expTotal);
+	}
+
+	public ItemStackHandler getInventory() {
+		return inventory;
+	}
+
+	public ItemStack getMeal() {
+		return inventory.getStackInSlot(MEAL_DISPLAY_SLOT);
+	}
+
+	public NonNullList<ItemStack> getDroppableInventory() {
+		NonNullList<ItemStack> drops = NonNullList.create();
+		for (int i = 0; i < INVENTORY_SIZE; ++i) {
+			if (i != MEAL_DISPLAY_SLOT) {
+				drops.add(inventory.getStackInSlot(i));
+			}
+		}
+		return drops;
+	}
+
+	private void moveMealToOutput() {
+		ItemStack mealStack = inventory.getStackInSlot(MEAL_DISPLAY_SLOT);
+		ItemStack outputStack = inventory.getStackInSlot(OUTPUT_SLOT);
+		int mealCount = Math.min(mealStack.getCount(), mealStack.getMaxStackSize() - outputStack.getCount());
+		if (outputStack.isEmpty()) {
+			inventory.setStackInSlot(OUTPUT_SLOT, mealStack.split(mealCount));
+		} else if (ItemStack.isSameItemSameComponents(mealStack, outputStack)) {
+			mealStack.shrink(mealCount);
+			outputStack.grow(mealCount);
+		}
+	}
+
+	private void useStoredContainersOnMeal() {
+		ItemStack mealStack = inventory.getStackInSlot(MEAL_DISPLAY_SLOT);
+		ItemStack containerInputStack = inventory.getStackInSlot(CONTAINER_SLOT);
+		ItemStack outputStack = inventory.getStackInSlot(OUTPUT_SLOT);
+
+		if (isContainerValid(containerInputStack) && outputStack.getCount() < outputStack.getMaxStackSize()) {
+			int smallerStackCount = Math.min(mealStack.getCount(), containerInputStack.getCount());
+			int mealCount = Math.min(smallerStackCount, mealStack.getMaxStackSize() - outputStack.getCount());
+			if (outputStack.isEmpty()) {
+				containerInputStack.shrink(mealCount);
+				inventory.setStackInSlot(OUTPUT_SLOT, mealStack.split(mealCount));
+			} else if (ItemStack.isSameItemSameComponents(outputStack, mealStack)) {
+				mealStack.shrink(mealCount);
+				containerInputStack.shrink(mealCount);
+				outputStack.grow(mealCount);
+			}
+		}
+	}
+
+	public ItemStack useHeldItemOnMeal(ItemStack container) {
+		if (isContainerValid(container) && !getMeal().isEmpty()) {
+			container.shrink(1);
+            return getMeal().split(1);
+		}
+		return ItemStack.EMPTY;
+	}
+
+	private boolean doesMealHaveContainer(ItemStack meal) {
+		return !mealContainerStack.isEmpty() || meal.getCraftingRemainder() != null && !meal.getCraftingRemainder().create().isEmpty();
+	}
+
+	public boolean isContainerValid(ItemStack containerItem) {
+		if (containerItem.isEmpty()) return false;
+		if (!mealContainerStack.isEmpty()) return ItemStack.isSameItem(mealContainerStack, containerItem);
+		return containerItem.is(ianm1647.expandeddelight.common.registry.EDTags.VALID_JUICER_CONTAINERS);
+	}
+
+	@Override
+	public Component getName() {
+		return customName != null ? customName : Component.translatable("container.expandeddelight.juicer");
+	}
+
+	@Override
+	public Component getDisplayName() {
+		return getName();
+	}
+
+	@Override
+	@Nullable
+	public Component getCustomName() {
+		return customName;
+	}
+
+	@Override
+	public AbstractContainerMenu createMenu(int id, Inventory player, Player entity) {
+		return new JuicerMenu(id, player, this, cookingPotData);
+	}
+
+	@NonNull
+	public Storage<ItemVariant> getStorage(@Nullable Direction side) {
+		if (side == null || side.equals(Direction.UP)) {
+			return inputHandler;
+		} else {
+			return outputHandler;
+		}
+	}
+
+	@Override
+	public void setRemoved() {
+		super.setRemoved();
+	}
+
+	@Override
+	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag var4;
+        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
+            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, registries);
+            writeItems(tagValueOutput);
+            var4 = tagValueOutput.buildResult();
+        }
+        return var4;
+    }
+
+	@Override
+	protected void applyImplicitComponents(DataComponentGetter componentInput) {
+		super.applyImplicitComponents(componentInput);
+		this.customName = componentInput.get(DataComponents.CUSTOM_NAME);
+		getInventory().setStackInSlot(MEAL_DISPLAY_SLOT, componentInput.getOrDefault(ModDataComponents.MEAL.get(), ItemStackWrapper.EMPTY).getStack());
+		this.mealContainerStack = componentInput.getOrDefault(ModDataComponents.CONTAINER.get(), ItemStackWrapper.EMPTY).getStack();
+	}
+
+	@Override
+	protected void collectImplicitComponents(DataComponentMap.Builder components) {
+		super.collectImplicitComponents(components);
+		components.set(DataComponents.CUSTOM_NAME, this.customName);
+		if (!getMeal().isEmpty()) {
+			components.set(ModDataComponents.MEAL.get(), new ItemStackWrapper(getMeal()));
+		}
+		if (!getContainer().isEmpty()) {
+			components.set(ModDataComponents.CONTAINER.get(), new ItemStackWrapper(getContainer()));
+		}
+	}
+
+	private ItemStackHandler createHandler() {
+		return new ItemStackHandler(INVENTORY_SIZE)
+		{
+			@Override
+			protected int getStackLimit(int slot, ItemStack stack) {
+				if (slot == MEAL_DISPLAY_SLOT) {
+					return Math.max(64, stack.getMaxStackSize());
+				}
+				return super.getStackLimit(slot, stack);
+			}
+
+			@Override
+			protected void onContentsChanged(int slot) {
+				inventoryChanged();
+			}
+
+			// Refabricated: Input Slot Indexes for RecipeWrapper.
+			@Override
+			public IntList getInputSlotIndexes() {
+				return IntImmutableList.of(IntStream.range(0, 2).toArray());
+			}
+		};
+	}
+
+	private ContainerData createIntArray() {
+		return new ContainerData()
+		{
+			@Override
+			public int get(int index) {
+				return switch (index) {
+					case 0 -> JuicerBlockEntity.this.cookTime;
+					case 1 -> JuicerBlockEntity.this.cookTimeTotal;
+					default -> 0;
+				};
+			}
+
+			@Override
+			public void set(int index, int value) {
+				switch (index) {
+					case 0 -> JuicerBlockEntity.this.cookTime = value;
+					case 1 -> JuicerBlockEntity.this.cookTimeTotal = value;
+				}
+			}
+
+			@Override
+			public int getCount() {
+				return 2;
+			}
+		};
+	}
+
+	@Override
+	public BlockPos getScreenOpeningData(ServerPlayer player) {
+		return this.getBlockPos();
+	}
 }

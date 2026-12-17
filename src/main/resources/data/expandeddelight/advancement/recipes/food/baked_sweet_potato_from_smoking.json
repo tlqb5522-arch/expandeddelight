@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:baked_sweet_potato_from_smoking"
+        "recipes": "expandeddelight:baked_sweet_potato_from_smoking"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -1,17 +1,18 @@
 package ianm1647.expandeddelight.common.registry;
 
 import ianm1647.expandeddelight.ExpandedDelight;
+import net.fabricmc.fabric.api.object.builder.v1.block.type.BlockSetTypeBuilder;
+import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeBuilder;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 
-public class EDWoodTypes {
-    public static WoodType CINNAMON;
-    public static BlockSetType CINNAMON_SET;
-
-    static {
-        CINNAMON_SET = BlockSetType.register(new BlockSetType(ExpandedDelight.MODID + ":cinnamon"));
-        CINNAMON = WoodType.register(new WoodType(ExpandedDelight.MODID + ":cinnamon", CINNAMON_SET));
+public final class EDWoodTypes {
+    private EDWoodTypes() {
     }
 
-    public static void bootstrap() {}
+    public static final BlockSetType CINNAMON_SET = BlockSetTypeBuilder.copyOf(BlockSetType.OAK).build(ExpandedDelight.loc("cinnamon"));
+    public static final WoodType CINNAMON = WoodTypeBuilder.copyOf(WoodType.OAK).register(ExpandedDelight.loc("cinnamon"), CINNAMON_SET);
+
+    public static void init() {
+    }
 }

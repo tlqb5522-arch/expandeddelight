@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "expandeddelight:cooking/cinnamon_apples"
+        "recipes": "expandeddelight:cooking/cinnamon_apples"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
