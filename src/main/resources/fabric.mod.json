@@ -4,7 +4,9 @@
   "version": "${version}",
   "name": "Expanded Delight",
   "description": "Gradually expands upon the already amazing Farmer's Delight. Unofficial 26.3 Fabric port.",
-  "authors": ["ianm1647"],
+  "authors": [
+    "ianm1647"
+  ],
   "contact": {
     "sources": "https://github.com/ianm1647/expandeddelight"
   },
@@ -12,13 +14,20 @@
   "icon": "assets/expandeddelight/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["ianm1647.expandeddelight.ExpandedDelight"],
-    "client": ["ianm1647.expandeddelight.client.ExpandedDelightClient"]
+    "main": [
+      "ianm1647.expandeddelight.ExpandedDelight"
+    ],
+    "client": [
+      "ianm1647.expandeddelight.client.ExpandedDelightClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.3",
     "fabric-api": "*",
     "farmersdelight": "*"
-  }
+  },
+  "mixins": [
+    "expandeddelight.mixins.json"
+  ]
 }

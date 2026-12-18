@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "ianm1647.expandeddelight.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["FileToIdConverterMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
