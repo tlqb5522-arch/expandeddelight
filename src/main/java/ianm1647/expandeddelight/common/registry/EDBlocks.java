@@ -47,8 +47,8 @@ public final class EDBlocks {
     }
 
     private static final ResourceKey<Feature> CINNAMON_TREE_FEATURE = ResourceKey.create(Registries.FEATURE, ExpandedDelight.loc("cinnamon_tree"));
-    public static final TreeGrower CINNAMON_TREE = new TreeGrower(ExpandedDelight.MODID + ":cinnamon", WeightedList.of(),
-            WeightedList.of(CINNAMON_TREE_FEATURE), WeightedList.of(CINNAMON_TREE_FEATURE), CINNAMON_TREE_FEATURE);
+    public static final TreeGrower CINNAMON_TREE = new TreeGrower(ExpandedDelight.MODID + ":cinnamon", WeightedList.of(CINNAMON_TREE_FEATURE),
+            WeightedList.of(), WeightedList.of(CINNAMON_TREE_FEATURE), CINNAMON_TREE_FEATURE);
 
     // Gỗ quế
     public static final Block CINNAMON_SAPLING = register("cinnamon_sapling", p -> new SaplingBlock(CINNAMON_TREE, p), copy(Blocks.OAK_SAPLING));
