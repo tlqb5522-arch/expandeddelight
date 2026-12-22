@@ -3,7 +3,6 @@ package ianm1647.expandeddelight.common.registry;
 import ianm1647.expandeddelight.ExpandedDelight;
 import ianm1647.expandeddelight.common.block.CaskBlock;
 import ianm1647.expandeddelight.common.block.CheeseCaskBlock;
-import ianm1647.expandeddelight.common.block.CranberryPlantBlock;
 import ianm1647.expandeddelight.common.block.EDCropBlock;
 import ianm1647.expandeddelight.common.block.JuicerBlock;
 import ianm1647.expandeddelight.common.block.MilkCaskBlock;
@@ -91,7 +90,6 @@ public final class EDBlocks {
     public static final Block ASPARAGUS_CRATE = register("asparagus_crate", Block::new, crateProps());
     public static final Block SWEET_POTATO_CRATE = register("sweet_potato_crate", Block::new, crateProps());
     public static final Block CHILI_PEPPER_CRATE = register("chili_pepper_crate", Block::new, crateProps());
-    public static final Block CRANBERRY_BAG = register("cranberry_bag", Block::new, copy(Blocks.WOOL.red()));
 
     // Cây dại
     public static final Block WILD_ASPARAGUS = register("wild_asparagus", p -> new WildCropBlock(MobEffects.ABSORPTION, 6, p), copy(Blocks.TALL_GRASS));
@@ -105,8 +103,6 @@ public final class EDBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
 
     // Cây trồng
-    public static final Block CRANBERRY_PLANT = register("cranberry_plant", CranberryPlantBlock::new,
-            copy(Blocks.LILY_PAD).mapColor(MapColor.PLANT).sound(SoundType.LILY_PAD).noCollision().instabreak().randomTicks());
     public static final Block ASPARAGUS_CROP = register("asparagus_crop", p -> new EDCropBlock(() -> EDItems.ASPARAGUS_SEEDS, p), cropProps());
     public static final Block SWEET_POTATO_CROP = register("sweet_potato_crop", p -> new EDCropBlock(() -> EDItems.SWEET_POTATO, p), cropProps());
     public static final Block CHILI_PEPPER_CROP = register("chili_pepper_crop", p -> new EDCropBlock(() -> EDItems.CHILI_PEPPER_SEEDS, p), cropProps());

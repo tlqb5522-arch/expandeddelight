@@ -1,5 +1,9 @@
 {
   "values": [
-    "expandeddelight:cranberry_jelly"
+    "expandeddelight:cranberry_jelly",
+    {
+      "id": "fruitsdelight:cranberry_jam",
+      "required": false
+    }
   ]
 }

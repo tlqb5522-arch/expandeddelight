@@ -4,7 +4,7 @@
   "key": {
     "#": "minecraft:wheat",
     "O": "farmersdelight:pie_crust",
-    "a": "expandeddelight:cranberries",
+    "a": "#c:foods/fruits/cranberry",
     "e": "#c:eggs",
     "x": "minecraft:sugar"
   },

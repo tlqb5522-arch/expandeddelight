@@ -4,7 +4,7 @@
   "ingredients": [
     "minecraft:bread",
     "#c:foods/goat_cheese",
-    "expandeddelight:cranberries"
+    "#c:foods/fruits/cranberry"
   ],
   "result": {
     "count": 2,

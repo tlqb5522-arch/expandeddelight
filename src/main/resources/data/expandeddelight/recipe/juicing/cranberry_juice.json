@@ -6,7 +6,7 @@
   },
   "experience": 1.0,
   "ingredients": [
-    "expandeddelight:cranberries",
+    "#c:foods/fruits/cranberry",
     "minecraft:sugar"
   ],
   "recipe_book_tab": "drinks",

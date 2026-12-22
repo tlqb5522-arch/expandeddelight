@@ -72,13 +72,11 @@ public final class EDItems {
     public static final Item ASPARAGUS_CRATE = block(EDBlocks.ASPARAGUS_CRATE);
     public static final Item SWEET_POTATO_CRATE = block(EDBlocks.SWEET_POTATO_CRATE);
     public static final Item CHILI_PEPPER_CRATE = block(EDBlocks.CHILI_PEPPER_CRATE);
-    public static final Item CRANBERRY_BAG = block(EDBlocks.CRANBERRY_BAG);
 
     public static final Item WILD_ASPARAGUS = block(EDBlocks.WILD_ASPARAGUS);
     public static final Item WILD_SWEET_POTATO = block(EDBlocks.WILD_SWEET_POTATO);
     public static final Item WILD_CHILI_PEPPER = block(EDBlocks.WILD_CHILI_PEPPER);
     public static final Item WILD_PEANUTS = block(EDBlocks.WILD_PEANUTS);
-    public static final Item CRANBERRY_PLANT = hiddenBlock(EDBlocks.CRANBERRY_PLANT);
 
     public static final Item SALT_ORE = block(EDBlocks.SALT_ORE);
     public static final Item DEEPSLATE_SALT_ORE = block(EDBlocks.DEEPSLATE_SALT_ORE);
@@ -104,7 +102,6 @@ public final class EDItems {
     public static final Item CHILI_PEPPER_SEEDS = register("chili_pepper_seeds", p -> new BlockItem(EDBlocks.CHILI_PEPPER_CROP, p), new Item.Properties());
     public static final Item CHILI_PEPPER = register("chili_pepper", Item::new, food(2, 0.1F));
     public static final Item PEANUT = register("peanut", p -> new BlockItem(EDBlocks.PEANUT_CROP, p), food(1, 0.0F));
-    public static final Item CRANBERRIES = register("cranberries", p -> new LilypadCropItem(EDBlocks.CRANBERRY_PLANT, p), food(2, 0.5F));
     public static final Item BAKED_SWEET_POTATO = register("baked_sweet_potato", Item::new, food(6, 0.4F));
 
     public static final Item CHEESE_WHEEL = block(EDBlocks.CHEESE_WHEEL);

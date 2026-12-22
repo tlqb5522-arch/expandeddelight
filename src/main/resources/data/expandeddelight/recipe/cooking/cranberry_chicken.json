@@ -6,7 +6,7 @@
   },
   "experience": 0.9,
   "ingredients": [
-    "expandeddelight:cranberries",
+    "#c:foods/fruits/cranberry",
     "#c:foods/cooked_chicken",
     "#c:crops/onion"
   ],

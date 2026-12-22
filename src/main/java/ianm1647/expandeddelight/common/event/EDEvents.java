@@ -65,7 +65,6 @@ public final class EDEvents {
         feature("patch_wild_chili_pepper", ConventionalBiomeTags.IS_DESERT, GenerationStep.Decoration.VEGETAL_DECORATION);
         feature("patch_wild_peanuts", ConventionalBiomeTags.IS_SAVANNA, GenerationStep.Decoration.VEGETAL_DECORATION);
         feature("patch_wild_sweet_potato", ConventionalBiomeTags.IS_JUNGLE, GenerationStep.Decoration.VEGETAL_DECORATION);
-        feature("patch_cranberries", ConventionalBiomeTags.IS_SWAMP, GenerationStep.Decoration.VEGETAL_DECORATION);
         feature("cinnamon_tree", ConventionalBiomeTags.IS_JUNGLE, GenerationStep.Decoration.VEGETAL_DECORATION);
         feature("salt_ore", ConventionalBiomeTags.IS_OCEAN, GenerationStep.Decoration.UNDERGROUND_ORES);
 
