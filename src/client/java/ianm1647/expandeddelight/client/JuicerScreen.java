@@ -27,10 +27,13 @@ public class JuicerScreen extends AbstractContainerScreen<JuicerMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+    public void extractBackground(GuiGraphicsExtractor graphics){
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        final float partialTick = graphics.partialTicks();
+        super.extractBackground(graphics);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, BACKGROUND, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
         int progress = this.menu.getCookProgressionScaled();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, this.leftPos + ARROW_X, this.topPos + ARROW_Y, 176, 15, progress + 1, ARROW_H, 256, 256);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, BACKGROUND, this.leftPos + ARROW_X, this.topPos + ARROW_Y, 176, 15, progress + 1, ARROW_H, 256, 256);
     }
 }

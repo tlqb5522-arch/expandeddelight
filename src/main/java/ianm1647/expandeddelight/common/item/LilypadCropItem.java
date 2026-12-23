@@ -38,7 +38,7 @@ public class LilypadCropItem extends Item {
                     stack.consume(1, player);
                     player.awardStat(Stats.ITEM_USED.get(this));
                 }
-                level.playSound(player, pos, SoundEvents.WET_GRASS_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound(player, pos, SoundEvents.WET_GRASS.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 1.0F);
                 return InteractionResult.SUCCESS;
             }
         }

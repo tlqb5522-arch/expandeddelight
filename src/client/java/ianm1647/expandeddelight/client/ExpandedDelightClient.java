@@ -4,7 +4,10 @@ import ianm1647.expandeddelight.ExpandedDelight;
 import ianm1647.expandeddelight.common.registry.EDEntityTypes;
 import ianm1647.expandeddelight.common.registry.EDMenuTypes;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -18,10 +21,11 @@ public class ExpandedDelightClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        MenuScreens.register(EDMenuTypes.JUICER, JuicerScreen::new);
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(EDMenuTypes.JUICER),
+                (MenuScreens.ScreenConstructor<ianm1647.expandeddelight.common.menu.JuicerMenu, JuicerScreen>) JuicerScreen::new);
         ModelLayerRegistry.registerModelLayer(CINNAMON_BOAT, BoatModel::createBoatModel);
         ModelLayerRegistry.registerModelLayer(CINNAMON_CHEST_BOAT, BoatModel::createChestBoatModel);
-        EntityRendererRegistry.register(EDEntityTypes.CINNAMON_BOAT, context -> new BoatRenderer(context, CINNAMON_BOAT));
-        EntityRendererRegistry.register(EDEntityTypes.CINNAMON_CHEST_BOAT, context -> new BoatRenderer(context, CINNAMON_CHEST_BOAT));
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, EDEntityTypes.CINNAMON_BOAT, context -> new BoatRenderer(context, CINNAMON_BOAT));
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, EDEntityTypes.CINNAMON_CHEST_BOAT, context -> new BoatRenderer(context, CINNAMON_CHEST_BOAT));
     }
 }

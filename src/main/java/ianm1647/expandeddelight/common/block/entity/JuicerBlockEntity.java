@@ -235,10 +235,10 @@ public class JuicerBlockEntity extends SyncedBlockEntity implements ExtendedMenu
 			if (recipe.isPresent() && cookingPot.canCook(recipe.get().value())) {
 				didInventoryChange = cookingPot.processCooking(recipe.get(), cookingPot);
 			} else {
-				cookingPot.cookTime = Mth.clamp(cookingPot.cookTime - 2, 0, cookingPot.cookTimeTotal);
+				cookingPot.cookTime = Math.clamp(cookingPot.cookTime - 2, 0, cookingPot.cookTimeTotal);
 			}
 		} else if (cookingPot.cookTime > 0) {
-			cookingPot.cookTime = Mth.clamp(cookingPot.cookTime - 2, 0, cookingPot.cookTimeTotal);
+			cookingPot.cookTime = Math.clamp(cookingPot.cookTime - 2, 0, cookingPot.cookTimeTotal);
 		}
 
 		ItemStack mealStack = cookingPot.getMeal();
@@ -496,7 +496,7 @@ public class JuicerBlockEntity extends SyncedBlockEntity implements ExtendedMenu
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider registries) {
         CompoundTag var4;
         try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
             TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, registries);

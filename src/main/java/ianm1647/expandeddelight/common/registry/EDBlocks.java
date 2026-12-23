@@ -47,7 +47,7 @@ public final class EDBlocks {
     }
 
     private static final ResourceKey<Feature> CINNAMON_TREE_FEATURE = ResourceKey.create(Registries.FEATURE, ExpandedDelight.loc("cinnamon_tree"));
-    public static final TreeGrower CINNAMON_TREE = new TreeGrower(ExpandedDelight.MODID + ":cinnamon", WeightedList.of(CINNAMON_TREE_FEATURE),
+    public static final TreeGrower CINNAMON_TREE = new TreeGrower(WeightedList.of(CINNAMON_TREE_FEATURE),
             WeightedList.of(), WeightedList.of(CINNAMON_TREE_FEATURE), CINNAMON_TREE_FEATURE);
 
     // Gỗ quế
@@ -74,7 +74,7 @@ public final class EDBlocks {
 
     // Máy ép, thùng ủ phô mai
     public static final Block JUICER = register("juicer", JuicerBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.5F, 1.0F).sound(SoundType.BAMBOO_WOOD));
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.5F, 1.0F).sound(net.minecraft.world.level.block.sounds.BlockSoundSets.BAMBOO_WOOD));
     public static final Block CASK = register("cask", CaskBlock::new, caskProps());
     public static final Block MILK_CASK = register("milk_cask", MilkCaskBlock::new, caskProps());
     public static final Block CHEESE_CASK = register("cheese_cask", CheeseCaskBlock::new, caskProps());
@@ -98,9 +98,9 @@ public final class EDBlocks {
     public static final Block WILD_PEANUTS = register("wild_peanuts", p -> new WildCropBlock(MobEffects.RESISTANCE, 6, p), copy(Blocks.TALL_GRASS));
 
     public static final Block SALT_ORE = register("salt_ore", p -> new DropExperienceBlock(UniformInt.of(0, 2), p),
-            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0F, 3.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0F, 3.0F).sound(net.minecraft.world.level.block.sounds.BlockSoundSets.STONE).requiresCorrectToolForDrops());
     public static final Block DEEPSLATE_SALT_ORE = register("deepslate_salt_ore", p -> new DropExperienceBlock(UniformInt.of(0, 2), p),
-            BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
+            BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F).sound(net.minecraft.world.level.block.sounds.BlockSoundSets.DEEPSLATE).requiresCorrectToolForDrops());
 
     // Cây trồng
     public static final Block ASPARAGUS_CROP = register("asparagus_crop", p -> new EDCropBlock(() -> EDItems.ASPARAGUS_SEEDS, p), cropProps());
@@ -113,11 +113,11 @@ public final class EDBlocks {
     }
 
     private static BlockBehaviour.Properties caskProps() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F, 1.0F).sound(SoundType.CHERRY_WOOD);
+        return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F, 1.0F).sound(net.minecraft.world.level.block.sounds.BlockSoundSets.CHERRY_WOOD);
     }
 
     private static BlockBehaviour.Properties crateProps() {
-        return copy(Blocks.OAK_PLANKS).strength(2.0F, 3.0F).sound(SoundType.WOOD);
+        return copy(Blocks.OAK_PLANKS).strength(2.0F, 3.0F).sound(net.minecraft.world.level.block.sounds.BlockSoundSets.WOOD);
     }
 
     private static BlockBehaviour.Properties cropProps() {

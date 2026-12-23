@@ -59,8 +59,8 @@ public final class EDItems {
     public static final Item CINNAMON_HANGING_SIGN = register("cinnamon_hanging_sign",
             p -> new HangingSignItem(EDBlocks.CINNAMON_CEILING_HANGING_SIGN, EDBlocks.CINNAMON_WALL_HANGING_SIGN, p), new Item.Properties().stacksTo(16).signText());
     public static final Item CINNAMON_CABINET = block(EDBlocks.CINNAMON_CABINET);
-    public static final Item CINNAMON_BOAT = register("cinnamon_boat", p -> new BoatItem(EDEntityTypes.CINNAMON_BOAT, p), new Item.Properties().stacksTo(1));
-    public static final Item CINNAMON_CHEST_BOAT = register("cinnamon_chest_boat", p -> new BoatItem(EDEntityTypes.CINNAMON_CHEST_BOAT, p), new Item.Properties().stacksTo(1));
+    public static final Item CINNAMON_BOAT = register("cinnamon_boat", BoatItem::new, new Item.Properties().stacksTo(1).spawns(EDEntityTypes.CINNAMON_BOAT));
+    public static final Item CINNAMON_CHEST_BOAT = register("cinnamon_chest_boat", BoatItem::new, new Item.Properties().stacksTo(1).spawns(EDEntityTypes.CINNAMON_CHEST_BOAT));
 
     public static final Item JUICER = register("juicer", p -> new JuicerItem(EDBlocks.JUICER, p), new Item.Properties().stacksTo(1).useBlockDescriptionPrefix());
     public static final Item CASK = block(EDBlocks.CASK);

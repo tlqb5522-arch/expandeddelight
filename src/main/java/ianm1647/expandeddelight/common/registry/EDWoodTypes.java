@@ -10,8 +10,8 @@ public final class EDWoodTypes {
     private EDWoodTypes() {
     }
 
-    public static final BlockSetType CINNAMON_SET = BlockSetTypeBuilder.copyOf(BlockSetType.OAK).build(ExpandedDelight.loc("cinnamon"));
-    public static final WoodType CINNAMON = WoodTypeBuilder.copyOf(WoodType.OAK).register(ExpandedDelight.loc("cinnamon"), CINNAMON_SET);
+    public static final BlockSetType CINNAMON_SET = BlockSetTypeBuilder.copyOf(BlockSetType.DEFAULT_WOOD).build();
+    public static final WoodType CINNAMON = WoodTypeBuilder.copyOf(WoodType.OAK).build(ExpandedDelight.loc("cinnamon"), CINNAMON_SET);
 
     public static void init() {
     }
